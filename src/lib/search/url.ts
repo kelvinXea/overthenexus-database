@@ -34,7 +34,7 @@ function textToRange(s: string | null): Range {
 	if (!s) return [null, null];
 	const m = /^(\d*)-(\d*)$/.exec(s);
 	const n = (x: string) => (x === '' ? null : Number(x));
-	if (m) return [n(m[1]), n(m[2])];
+	if (m) return [n(m[1] ?? ''), n(m[2] ?? '')];
 	if (/^\d+$/.test(s)) return [Number(s), Number(s)];
 	return [null, null];
 }

@@ -3,6 +3,7 @@
 	import type { Card } from '#lib/data/types.ts';
 	import { isSpeedSpell } from '#lib/rules/mode.ts';
 	import { ATTRIBUTES, CARD_TYPES, ICONS, uiLang } from '#lib/ui/strings.ts';
+	import { localName } from '#lib/ui/catalog.ts';
 	import { frameColor } from '#lib/ui/frame.ts';
 	import CardArt from './CardArt.svelte';
 
@@ -11,7 +12,7 @@
 	const ul = $derived(uiLang(prefs.lang));
 	const name = $derived(data.game?.names[prefs.lang][card.i] ?? '');
 	const race = $derived(
-		card.ra ? (data.game?.catalogs.races[card.ra]?.[prefs.lang] ?? card.ra) : ''
+		card.ra ? (localName(data.game?.catalogs.races[card.ra], prefs.lang) ?? card.ra) : ''
 	);
 	const summary = $derived(
 		card.t === 'M'

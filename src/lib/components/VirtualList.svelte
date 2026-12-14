@@ -14,6 +14,8 @@
 	const OVERSCAN = 8;
 
 	const range = $derived.by(() => {
+		// Read only to recompute on scroll: the position comes from getBoundingClientRect.
+		// eslint-disable-next-line @typescript-eslint/no-meaningless-void-operator
 		void scrollY;
 		const top = container ? container.getBoundingClientRect().top : 0;
 		const from = Math.max(0, Math.floor(-top / rowHeight) - OVERSCAN);

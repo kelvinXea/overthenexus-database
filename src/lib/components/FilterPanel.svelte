@@ -3,7 +3,7 @@
 	import { data, prefs } from '#lib/data/store.svelte.ts';
 	import type { Attribute, CardType, Icon, Rarity } from '#lib/data/types.ts';
 	import { SORTS, TRAITS, type Filter, type Range } from '#lib/search/filters.ts';
-	import { catalogOptions, type Option } from '#lib/ui/catalog.ts';
+	import { catalogOptions, localName, type Option } from '#lib/ui/catalog.ts';
 	import {
 		ATTRIBUTES,
 		CARD_TYPES,
@@ -48,7 +48,7 @@
 	const packs = $derived(
 		(data.game?.packs ?? [])
 			.filter((p) => p.kind !== 'unknown')
-			.map((p) => ({ key: p.pack, name: p.name[prefs.lang] }))
+			.map((p) => ({ key: p.pack, name: localName(p.name, prefs.lang) ?? `#${p.pack}` }))
 	);
 
 	function parseNumber(v: string): number | null {
@@ -159,7 +159,9 @@
 					placeholder={t.min}
 					aria-label="{r.label} {t.min}"
 					value={filter[r.field][0] ?? ''}
-					oninput={(e) => setRange(r.field, 0, e.currentTarget.value)}
+					oninput={(e) => {
+						setRange(r.field, 0, e.currentTarget.value);
+					}}
 				/>
 				<input
 					class="field w-full"
@@ -171,7 +173,9 @@
 					placeholder={t.max}
 					aria-label="{r.label} {t.max}"
 					value={filter[r.field][1] ?? ''}
-					oninput={(e) => setRange(r.field, 1, e.currentTarget.value)}
+					oninput={(e) => {
+						setRange(r.field, 1, e.currentTarget.value);
+					}}
 				/>
 			</fieldset>
 		{/each}
@@ -238,7 +242,13 @@
 			<legend class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
 				{g.label}
 			</legend>
-			<select class="field w-full" aria-label={g.label} onchange={(e) => addFromSelect(g.field, e)}>
+			<select
+				class="field w-full"
+				aria-label={g.label}
+				onchange={(e) => {
+					addFromSelect(g.field, e);
+				}}
+			>
 				<option value="">—</option>
 				{#each g.options as x (x.key)}
 					<option value={x.key}>{x.name}</option>

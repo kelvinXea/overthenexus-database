@@ -5,6 +5,7 @@
 	import { LANGS, type Card } from '#lib/data/types.ts';
 	import { allowedInMode } from '#lib/rules/mode.ts';
 	import { artVariants } from '#lib/rules/variants.ts';
+	import { localName } from '#lib/ui/catalog.ts';
 	import { frameColor } from '#lib/ui/frame.ts';
 	import {
 		ATTRIBUTES,
@@ -18,7 +19,7 @@
 
 	const ul = $derived(uiLang(prefs.lang));
 	const t = $derived(UI[ul]);
-	const game = $derived(data.game!);
+	const game = $derived(data.loaded);
 	const card = $derived(game.byId.get(Number(page.params.id)));
 
 	$effect(() => {
@@ -26,7 +27,8 @@
 	});
 
 	const nameOf = (c: Card) => game.names[prefs.lang][c.i];
-	const packName = (n: number) => game.packs.find((p) => p.pack === n)?.name[prefs.lang] ?? `#${n}`;
+	const packName = (n: number) =>
+		localName(game.packs.find((p) => p.pack === n)?.name, prefs.lang) ?? `#${n}`;
 
 	const banlists = $derived(
 		card?.bl ? Object.entries(card.bl).sort(([a], [b]) => b.localeCompare(a)) : []
@@ -50,7 +52,8 @@
 		const rows: [string, string][] = [];
 		rows.push([t.cardType, CARD_TYPES[ul][card.t] + (card.ic ? ` · ${ICONS[ul][card.ic]}` : '')]);
 		if (card.at) rows.push([t.attribute, ATTRIBUTES[ul][card.at]]);
-		if (card.ra) rows.push([t.race, game.catalogs.races[card.ra]?.[prefs.lang] ?? card.ra]);
+		if (card.ra)
+			rows.push([t.race, localName(game.catalogs.races[card.ra], prefs.lang) ?? card.ra]);
 		if (card.lv) rows.push([t.level, '★'.repeat(card.lv) + ` ${card.lv}`]);
 		if (card.t === 'M')
 			rows.push([`${t.atk} / ${t.def}`, `${card.atk ?? '?'} / ${card.def ?? '?'}`]);

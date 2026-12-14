@@ -1,5 +1,10 @@
 import type { CatalogEntry, Lang } from '#lib/data/types.ts';
 
+/** The text in the chosen language, or in English when the game has none (Korean lacks many). */
+export function localName(entry: CatalogEntry | undefined, lang: Lang): string | undefined {
+	return entry?.[lang] ?? entry?.en ?? undefined;
+}
+
 export interface Option {
 	key: string;
 	name: string;
@@ -16,7 +21,7 @@ export function catalogOptions(
 ): Option[] {
 	const options: Option[] = [];
 	for (const [key, entry] of Object.entries(catalog ?? {})) {
-		const name = entry?.[lang] ?? entry?.en;
+		const name = localName(entry, lang);
 		if (name) options.push({ key, name });
 	}
 	return alphabetical ? options.sort((a, b) => a.name.localeCompare(b.name, lang)) : options;

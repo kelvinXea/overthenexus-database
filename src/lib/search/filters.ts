@@ -1,4 +1,4 @@
-import type { Attribute, Card, CardType, Icon, Mode, Rarity } from '#lib/data/types.ts';
+import type { Attribute, Card, CardType, Icon, Mode, Rarity, Stat } from '#lib/data/types.ts';
 import { allowedInMode } from '#lib/rules/mode.ts';
 import { conceptOf } from './concepts.ts';
 import { queryWords } from './normalize.ts';
@@ -103,9 +103,10 @@ export function hasTrait(c: Card, trait: Trait): boolean {
 	}
 }
 
-function inRange(v: number | undefined, [min, max]: Range): boolean {
+/** A '?' stat has no number, so like a missing one it fails any active range. */
+function inRange(v: Stat | undefined, [min, max]: Range): boolean {
 	if (min === null && max === null) return true;
-	if (v === undefined) return false;
+	if (v === undefined || v === '?') return false;
 	return (min === null || v >= min) && (max === null || v <= max);
 }
 
@@ -114,15 +115,16 @@ const CJK = /[぀-ヿ㐀-鿿가-힯]/;
 export function textMatcher(q: string, index: TextIndex | null): (c: Card) => boolean {
 	const words = queryWords(q);
 	if (words.length === 0 || !index) return () => true;
+	const names = (i: number) => index.names[i] ?? '';
+	const texts = (i: number) => index.texts[i] ?? '';
 	const tests = words.map((w) => {
 		const concept = conceptOf(w);
 		if (concept) {
-			return (i: number) =>
-				concept.pattern.test(index.texts[i]) || concept.pattern.test(index.names[i]);
+			return (i: number) => concept.pattern.test(texts(i)) || concept.pattern.test(names(i));
 		}
 		// Latin words match at word start; Japanese and Korean have no spaces, so anywhere.
 		const needle = CJK.test(w) ? w : ' ' + w;
-		return (i: number) => index.names[i].includes(needle) || index.texts[i].includes(needle);
+		return (i: number) => names(i).includes(needle) || texts(i).includes(needle);
 	});
 	return (c) => tests.every((test) => test(c.i));
 }
@@ -158,7 +160,8 @@ export function applyFilter(cards: Card[], f: Filter, mode: Mode, index: TextInd
 /** Returns a sorted copy. "game" is the game's alphabetical order in the card language. */
 export function sortCards(cards: Card[], sort: Sort, gameRank: Map<number, number>): Card[] {
 	const v = [...cards];
-	const num = (x: number | undefined) => x ?? -1;
+	// '?' and missing values go last; a '?' left in the subtraction would give NaN and an unstable sort.
+	const num = (x: Stat | undefined) => (typeof x === 'number' ? x : -1);
 	switch (sort) {
 		case 'game':
 			return v.sort((a, b) => (gameRank.get(a.id) ?? 1e9) - (gameRank.get(b.id) ?? 1e9));

@@ -9,10 +9,12 @@ import { applyFilter, emptyFilter, textMatcher, type TextIndex } from '#lib/sear
 import { normalize } from '#lib/search/normalize.ts';
 import { allowedInMode } from '#lib/rules/mode.ts';
 import { artVariants } from '#lib/rules/variants.ts';
-import { LANGS, type Card, type RawCard } from './types.ts';
+import { LANGS, type Card, type CpuDeck, type RawCard } from './types.ts';
 
 const DIR = resolve(__dirname, '../../../static/data');
 const present = existsSync(resolve(DIR, 'cards.json'));
+// An unchecked cast on purpose: schema.test.ts checks these files against their types.
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
 const read = <T>(f: string): T => JSON.parse(readFileSync(resolve(DIR, f), 'utf-8')) as T;
 
 describe.skipIf(!present)('game data', () => {
@@ -25,10 +27,7 @@ describe.skipIf(!present)('game data', () => {
 	});
 
 	it('no CPU deck breaks the rule of its mode', () => {
-		const decks =
-			read<{ deck: string; riding: boolean; main: number[]; extra: number[]; side: number[] }[]>(
-				'cpu_decks.json'
-			);
+		const decks = read<CpuDeck[]>('cpu_decks.json');
 		const failures: string[] = [];
 		for (const d of decks) {
 			const mode = d.riding ? 'turbo' : 'normal';
@@ -66,8 +65,8 @@ describe.skipIf(!present)('game data', () => {
 		const es = read<string[]>('texts/es.json');
 		const en = read<string[]>('texts/en.json');
 		const index: TextIndex = {
-			names: cs.map((_, i) => ' ' + LANGS.map((l) => normalize(names[l][i])).join(' | ')),
-			texts: cs.map((_, i) => ' ' + normalize(es[i]) + ' | ' + normalize(en[i]))
+			names: cs.map((_, i) => ' ' + LANGS.map((l) => normalize(names[l]?.[i] ?? '')).join(' | ')),
+			texts: cs.map((_, i) => ' ' + normalize(es[i] ?? '') + ' | ' + normalize(en[i] ?? ''))
 		};
 		const robo = cs.filter(textMatcher('robo', index)).length;
 		const draw = cs.filter(textMatcher('draw', index)).length;
@@ -85,7 +84,14 @@ describe.skipIf(!present)('game data', () => {
 		const r = applyFilter(cs, f, 'normal', index);
 		expect(r.length).toBe(6);
 		expect(
-			r.every((c) => c.lv === 4 && c.at === 'FIRE' && (c.atk ?? 0) <= 1500 && c.gb?.includes(3))
+			r.every(
+				(c) =>
+					c.lv === 4 &&
+					c.at === 'FIRE' &&
+					typeof c.atk === 'number' &&
+					c.atk <= 1500 &&
+					c.gb?.includes(3)
+			)
 		).toBe(true);
 	});
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogOptions } from './catalog.ts';
+import { catalogOptions, localName } from './catalog.ts';
 
 describe('catalogOptions', () => {
 	const catalog = {
@@ -23,5 +23,14 @@ describe('catalogOptions', () => {
 
 	it('accepts a missing catalog', () => {
 		expect(catalogOptions(undefined, 'en')).toEqual([]);
+	});
+});
+
+describe('localName', () => {
+	it('falls back to English when the language is null or missing (Korean pack names)', () => {
+		expect(localName({ en: 'STARSTRIKE BLAST', ko: null }, 'ko')).toBe('STARSTRIKE BLAST');
+		expect(localName({ en: 'Divine-Beast' }, 'es')).toBe('Divine-Beast');
+		expect(localName({ en: null }, 'es')).toBeUndefined();
+		expect(localName(undefined, 'es')).toBeUndefined();
 	});
 });

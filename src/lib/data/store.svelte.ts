@@ -76,6 +76,12 @@ class DataStore {
 	texts = $state.raw<Partial<Record<Lang, string[]>>>({});
 	#loading = new Map<Lang, Promise<void>>();
 
+	/** For pages: the layout renders them only once the data has loaded. */
+	get loaded(): GameData {
+		if (!this.game) throw new Error('Game data is not loaded yet');
+		return this.game;
+	}
+
 	async load() {
 		if (this.game) return;
 		try {
@@ -96,7 +102,9 @@ class DataStore {
 				catalogs,
 				packs,
 				art: c.art,
-				sheetRows: Array.from(cellsPerSheet, (n) => Math.ceil((n ?? 1) / c.art.per_row)),
+				sheetRows: Array.from(cellsPerSheet, (n: number | undefined) =>
+					Math.ceil((n ?? 1) / c.art.per_row)
+				),
 				normalizedNames: cards.map(
 					(_, i) => ' ' + LANGS.map((l) => normalize(names[l][i])).join(' | ')
 				)
@@ -126,9 +134,10 @@ export function buildTextIndex(
 	lang: Lang
 ): TextIndex | null {
 	const langs: Lang[] = lang === 'en' ? ['en'] : [lang, 'en'];
-	if (!langs.every((l) => texts[l])) return null;
+	const lists = langs.map((l) => texts[l]).filter((x) => x !== undefined);
+	if (lists.length < langs.length) return null;
 	return {
 		names: game.normalizedNames,
-		texts: game.cards.map((_, i) => ' ' + langs.map((l) => normalize(texts[l]![i])).join(' | '))
+		texts: game.cards.map((_, i) => ' ' + lists.map((x) => normalize(x[i] ?? '')).join(' | '))
 	};
 }

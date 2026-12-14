@@ -21,6 +21,6 @@ export function artVariants<C extends Pick<RawCard, 'id' | 'sn'>>(
 	if (!card.sn?.length) return null;
 	const group = [card, ...card.sn.map((id) => byId.get(id)).filter((c) => c !== undefined)];
 	group.sort((a, b) => a.id - b.id);
-	const original = group.find((c) => !isGameAltArtId(c.id)) ?? group[0];
+	const original = group.find((c) => !isGameAltArtId(c.id)) ?? card;
 	return { original, alternates: group.filter((c) => c !== original) };
 }

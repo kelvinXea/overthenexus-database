@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '#lib/data/types.ts';
 import { allowedInMode } from '#lib/rules/mode.ts';
-import { applyFilter, emptyFilter, textMatcher, type TextIndex } from './filters.ts';
+import { applyFilter, emptyFilter, sortCards, textMatcher, type TextIndex } from './filters.ts';
 import { normalize } from './normalize.ts';
 import { filterToParams, hashParams, paramsToFilter } from './url.ts';
 
@@ -81,6 +81,18 @@ describe('combined filter', () => {
 	it('an open range requires the stat (spells have no ATK)', () => {
 		const f = { ...emptyFilter(), atk: [0, null] as [number, null] };
 		expect(ids(applyFilter(cards, f, 'normal', index))).toEqual([1, 2]);
+	});
+	it("a '?' ATK fails any range and sorts after the numbers", () => {
+		const unknown = [...cards, C({ id: 6, i: 5, lv: 4, atk: '?', def: '?' })];
+		for (const atk of [
+			[0, null],
+			[null, 5000],
+			[3000, null]
+		] as [number | null, number | null][]) {
+			const f = { ...emptyFilter(), atk };
+			expect(ids(applyFilter(unknown, f, 'normal', index))).not.toContain(6);
+		}
+		expect(ids(sortCards(unknown, 'atk', new Map()))).toEqual([2, 1, 3, 4, 5, 6]);
 	});
 });
 
