@@ -1,0 +1,50 @@
+# Publishes the site to GitHub Pages. The game data is not in the repo: it is downloaded from the
+# web-data.tar.gz asset of the release tagged "data" (made locally by ./package_data.sh).
+# Manual only: Actions > Pages > Run workflow.
+name: Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Download the data release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download data --repo "$GITHUB_REPOSITORY" --pattern web-data.tar.gz --dir "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/web-data.tar.gz" -C static
+          test -f static/data/cards.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,236 @@
+import type { Attribute, CardType, Icon, Lang, Rarity } from '#lib/data/types.ts';
+import type { Sort, Trait } from '#lib/search/filters.ts';
+
+/** Interface language: Spanish when cards are shown in Spanish, English otherwise [D]. */
+export type UiLang = 'es' | 'en';
+export const uiLang = (l: Lang): UiLang => (l === 'es' ? 'es' : 'en');
+
+const ES = {
+	title: 'Enciclopedia de Over the Nexus',
+	shortTitle: 'OtN · Cartas',
+	description:
+		"Buscador de las 4 305 cartas de Yu-Gi-Oh! 5D's World Championship 2011: Over the Nexus.",
+	searchLabel: 'Buscador',
+	modeNormal: 'Duelo normal',
+	modeTurbo: 'Duelo Turbo',
+	modeLabel: 'Modo de duelo',
+	modeNormalShort: 'Normal',
+	modeTurboShort: 'Turbo',
+	modeHelpNormal: 'Como el editor de deck normal del juego: sin Magias de Velocidad.',
+	modeHelpTurbo:
+		'Como el editor del deck Turbo: de las mágicas solo salen las Magias de Velocidad.',
+	cardLang: 'Idioma de las cartas',
+	search: 'Nombre o texto (cualquier idioma): «robar», "draw", dragón…',
+	filters: 'Filtros',
+	clear: 'Limpiar',
+	results: (n: number) => (n === 1 ? '1 carta' : `${n.toLocaleString('es')} cartas`),
+	showResults: (n: number) => `Ver ${n.toLocaleString('es')} cartas`,
+	cardType: 'Tipo de carta',
+	attribute: 'Atributo',
+	race: 'Tipo de monstruo',
+	traits: 'Clase de monstruo (todas a la vez)',
+	icon: 'Clase de mágica/trampa',
+	rarity: 'Rareza',
+	level: 'Nivel/Rango',
+	atk: 'ATK',
+	def: 'DEF',
+	min: 'mín.',
+	max: 'máx.',
+	effects: 'Efectos (buscador del juego, todos a la vez)',
+	archetypes: 'Arquetipo (alguno)',
+	characteristics: 'Características (alguna)',
+	packs: 'Pack o baraja (alguno)',
+	sort: 'Orden',
+	loading: 'Cargando cartas…',
+	loadingTexts: 'Cargando textos para buscar…',
+	error: 'No se pudieron cargar los datos.',
+	noResults: 'Ninguna carta cumple todo eso.',
+	back: 'Volver',
+	password: 'Contraseña',
+	dpPrice: 'Precio (DP)',
+	score: 'Nota del análisis de deck',
+	whereToGet: 'Dónde sale',
+	banlist: 'Lista de prohibidas y limitadas',
+	related: 'Cartas relacionadas (editor del juego)',
+	originalCard: 'Carta original',
+	altArts: 'Artes alternativos',
+	otherAltArts: 'Otros artes alternativos',
+	notInMode: 'Esta carta no se puede usar en el modo actual.',
+	approxArt: 'Ilustración aproximada (versión alternativa).',
+	noArt: 'Sin ilustración disponible.',
+	banStatus: ['Prohibida', 'Limitada', 'Semilimitada'],
+	notice:
+		'Yu-Gi-Oh! es una marca de Konami y de Kazuki Takahashi/Studio Dice. Las ilustraciones, los nombres y textos de las cartas y los datos del juego son © Konami. Ilustraciones de YGOPRODeck; portadas de los packs sacadas del juego. Web de fans sin ánimo de lucro, sin relación con Konami.'
+};
+
+type Dictionary = typeof ES;
+
+const EN: Dictionary = {
+	title: 'Over the Nexus Card Encyclopedia',
+	shortTitle: 'OtN · Cards',
+	description: "Search the 4,305 cards of Yu-Gi-Oh! 5D's World Championship 2011: Over the Nexus.",
+	searchLabel: 'Search',
+	modeNormal: 'Normal Duel',
+	modeTurbo: 'Turbo Duel',
+	modeLabel: 'Duel mode',
+	modeNormalShort: 'Normal',
+	modeTurboShort: 'Turbo',
+	modeHelpNormal: "Like the game's normal deck editor: no Speed Spells.",
+	modeHelpTurbo: 'Like the Turbo deck editor: the only Spells listed are Speed Spells.',
+	cardLang: 'Card language',
+	search: 'Name or text (any language): "draw", robar, dragon…',
+	filters: 'Filters',
+	clear: 'Clear',
+	results: (n: number) => (n === 1 ? '1 card' : `${n.toLocaleString('en')} cards`),
+	showResults: (n: number) => `Show ${n.toLocaleString('en')} cards`,
+	cardType: 'Card type',
+	attribute: 'Attribute',
+	race: 'Monster type',
+	traits: 'Monster class (all at once)',
+	icon: 'Spell/Trap class',
+	rarity: 'Rarity',
+	level: 'Level/Rank',
+	atk: 'ATK',
+	def: 'DEF',
+	min: 'min',
+	max: 'max',
+	effects: "Effects (the game's search, all at once)",
+	archetypes: 'Archetype (any)',
+	characteristics: 'Characteristics (any)',
+	packs: 'Pack or deck (any)',
+	sort: 'Sort',
+	loading: 'Loading cards…',
+	loadingTexts: 'Loading card texts for search…',
+	error: 'Could not load the data.',
+	noResults: 'No card matches all of that.',
+	back: 'Back',
+	password: 'Password',
+	dpPrice: 'Price (DP)',
+	score: 'Deck analysis score',
+	whereToGet: 'Where to get it',
+	banlist: 'Forbidden & Limited lists',
+	related: "Related cards (game's editor)",
+	originalCard: 'Original card',
+	altArts: 'Alternate artworks',
+	otherAltArts: 'Other alternate artworks',
+	notInMode: 'This card cannot be used in the current mode.',
+	approxArt: 'Approximate artwork (alternate version).',
+	noArt: 'No artwork available.',
+	banStatus: ['Forbidden', 'Limited', 'Semi-Limited'],
+	notice:
+		'Yu-Gi-Oh! is a trademark of Konami and Kazuki Takahashi/Studio Dice. Card artwork, names, texts and game data are © Konami. Artwork from YGOPRODeck; pack covers taken from the game. Non-profit fan site, not affiliated with Konami.'
+};
+
+export const UI: Record<UiLang, Dictionary> = { es: ES, en: EN };
+
+export const CARD_TYPES: Record<UiLang, Record<CardType, string>> = {
+	es: { M: 'Monstruo', S: 'Mágica', T: 'Trampa' },
+	en: { M: 'Monster', S: 'Spell', T: 'Trap' }
+};
+
+export const ATTRIBUTES: Record<UiLang, Record<Attribute, string>> = {
+	es: {
+		DARK: 'Oscuridad',
+		LIGHT: 'Luz',
+		EARTH: 'Tierra',
+		WATER: 'Agua',
+		FIRE: 'Fuego',
+		WIND: 'Viento',
+		DIVINE: 'Divinidad'
+	},
+	en: {
+		DARK: 'Dark',
+		LIGHT: 'Light',
+		EARTH: 'Earth',
+		WATER: 'Water',
+		FIRE: 'Fire',
+		WIND: 'Wind',
+		DIVINE: 'Divine'
+	}
+};
+
+export const ICONS: Record<UiLang, Record<Icon, string>> = {
+	es: {
+		Normal: 'Normal',
+		Continuous: 'Continua',
+		Equip: 'Equipo',
+		'Quick-Play': 'Rápida',
+		Counter: 'Contraefecto',
+		Field: 'Campo',
+		Ritual: 'Ritual'
+	},
+	en: {
+		Normal: 'Normal',
+		Continuous: 'Continuous',
+		Equip: 'Equip',
+		'Quick-Play': 'Quick-Play',
+		Counter: 'Counter',
+		Field: 'Field',
+		Ritual: 'Ritual'
+	}
+};
+
+export const RARITIES: Record<UiLang, Record<Rarity, string>> = {
+	es: { Common: 'Común', Rare: 'Rara', 'Super Rare': 'Súper rara', 'Ultra Rare': 'Ultra rara' },
+	en: { Common: 'Common', Rare: 'Rare', 'Super Rare': 'Super Rare', 'Ultra Rare': 'Ultra Rare' }
+};
+
+export const TRAIT_NAMES: Record<UiLang, Record<Trait, string>> = {
+	es: {
+		normal: 'Normal',
+		effect: 'Efecto',
+		tuner: 'Cantante',
+		synchro: 'Sincronía',
+		fusion: 'Fusión',
+		ritual: 'Ritual',
+		toon: 'Toon',
+		spirit: 'Spirit',
+		union: 'Unión',
+		gemini: 'Géminis',
+		flip: 'Volteo',
+		token: 'Ficha'
+	},
+	en: {
+		normal: 'Normal',
+		effect: 'Effect',
+		tuner: 'Tuner',
+		synchro: 'Synchro',
+		fusion: 'Fusion',
+		ritual: 'Ritual',
+		toon: 'Toon',
+		spirit: 'Spirit',
+		union: 'Union',
+		gemini: 'Gemini',
+		flip: 'Flip',
+		token: 'Token'
+	}
+};
+
+export const SORT_NAMES: Record<UiLang, Record<Sort, string>> = {
+	es: {
+		game: 'Alfabético (juego)',
+		id: 'Número de carta',
+		atk: 'ATK',
+		def: 'DEF',
+		level: 'Nivel',
+		score: 'Nota de análisis'
+	},
+	en: {
+		game: 'Alphabetical (game)',
+		id: 'Card number',
+		atk: 'ATK',
+		def: 'DEF',
+		level: 'Level',
+		score: 'Analysis score'
+	}
+};
+
+export const LANG_NAMES: Record<Lang, string> = {
+	es: 'Español',
+	en: 'English',
+	fr: 'Français',
+	de: 'Deutsch',
+	it: 'Italiano',
+	ja: '日本語',
+	ko: '한국어'
+};

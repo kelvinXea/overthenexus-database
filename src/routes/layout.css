@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+/* Own palette: night-blue background, gold accent, frame colours per card type. */
+@theme {
+	--font-sans:
+		'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+
+	--color-background: oklch(0.17 0.02 265);
+	--color-surface: oklch(0.22 0.025 265);
+	--color-surface-2: oklch(0.27 0.03 265);
+	--color-border: oklch(0.34 0.03 265);
+	--color-text: oklch(0.95 0.01 265);
+	--color-muted: oklch(0.72 0.02 265);
+	--color-gold: oklch(0.82 0.14 85);
+	--color-gold-dark: oklch(0.62 0.13 80);
+	--color-turbo: oklch(0.72 0.17 230);
+
+	--color-frame-normal: oklch(0.8 0.12 90);
+	--color-frame-effect: oklch(0.68 0.15 55);
+	--color-frame-fusion: oklch(0.58 0.16 310);
+	--color-frame-synchro: oklch(0.92 0.01 265);
+	--color-frame-ritual: oklch(0.6 0.13 250);
+	--color-frame-token: oklch(0.7 0.02 265);
+	--color-frame-spell: oklch(0.62 0.12 175);
+	--color-frame-trap: oklch(0.58 0.16 350);
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+		-webkit-tap-highlight-color: transparent;
+	}
+	body {
+		@apply bg-background font-sans text-text antialiased;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-gold;
+	}
+}
+
+@utility chip {
+	@apply inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-surface px-3 text-sm text-muted transition-colors select-none hover:border-muted;
+	&[aria-pressed='true'] {
+		@apply border-gold bg-gold/15 text-text;
+	}
+}
+
+@utility field {
+	@apply min-h-10 rounded-lg border border-border bg-surface px-3 text-text placeholder:text-muted/70 focus:border-gold focus:outline-none;
+}

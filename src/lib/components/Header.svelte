@@ -1,0 +1,45 @@
+<script lang="ts">
+	import { prefs } from '#lib/data/store.svelte.ts';
+	import { LANGS } from '#lib/data/types.ts';
+	import { LANG_NAMES, UI, uiLang } from '#lib/ui/strings.ts';
+	import ModeSwitch from './ModeSwitch.svelte';
+
+	const t = $derived(UI[uiLang(prefs.lang)]);
+</script>
+
+<header
+	class="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75"
+>
+	<div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:gap-4">
+		<a
+			href="#/"
+			class="mr-auto min-w-0 truncate text-base font-bold tracking-tight text-gold sm:text-lg"
+		>
+			<span class="hidden sm:inline">{t.title}</span>
+			<span class="sm:hidden">{t.shortTitle}</span>
+		</a>
+		<ModeSwitch />
+		<!-- On phones the select is invisible over a short language code. -->
+		<label class="relative shrink-0 text-sm" title={t.cardLang}>
+			<span class="sr-only">{t.cardLang}</span>
+			<span
+				class="flex field min-h-9 items-center gap-1 px-2.5 font-semibold uppercase sm:hidden"
+				aria-hidden="true"
+			>
+				{prefs.lang}<span class="text-xs text-muted">▾</span>
+			</span>
+			<select
+				class="absolute inset-0 field min-h-9 py-1 text-sm opacity-0 sm:static sm:opacity-100"
+				bind:value={prefs.lang}
+			>
+				{#each LANGS as l (l)}
+					<option value={l}>{LANG_NAMES[l]}</option>
+				{/each}
+			</select>
+		</label>
+	</div>
+	<div
+		class="h-0.5 transition-colors {prefs.mode === 'turbo' ? 'bg-turbo' : 'bg-gold-dark'}"
+		aria-hidden="true"
+	></div>
+</header>
