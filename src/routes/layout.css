@@ -50,7 +50,8 @@
 }
 
 @utility icon-button {
-	@apply inline-flex size-11 items-center justify-center rounded-lg border border-border bg-surface transition-colors hover:border-muted;
+	@apply min-w-11;
+	@apply inline-flex h-11 items-center justify-center rounded-lg border border-border bg-surface transition-colors hover:border-muted;
 	&[aria-pressed='true'] {
 		@apply border-gold bg-gold/15;
 	}

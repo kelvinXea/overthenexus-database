@@ -36,7 +36,7 @@
 	];
 	const RARITY_LIST: Rarity[] = ['Common', 'Rare', 'Super Rare', 'Ultra Rare'];
 
-	const raceIconName = (race: string) => race.toLowerCase().replaceAll(' ', '-');
+	const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 
 	function toggle<T>(list: T[], item: T): T[] {
 		return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
@@ -94,6 +94,32 @@
 	</fieldset>
 {/snippet}
 
+{#snippet iconToggle(name: string, icon: string | null, pressed: boolean, onclick: () => void)}
+	<Tooltip.Root>
+		<Tooltip.Trigger
+			type="button"
+			class="icon-button"
+			aria-label={name}
+			aria-pressed={pressed}
+			{onclick}
+		>
+			{#if icon}
+				<img src={staticUrl(`icons/${icon}.svg`)} alt="" width="32" height="32" class="pixelated" />
+			{:else}
+				<span class="px-2 text-xs">{name}</span>
+			{/if}
+		</Tooltip.Trigger>
+		<Tooltip.Portal>
+			<Tooltip.Content
+				sideOffset={6}
+				class="z-50 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text shadow-lg"
+			>
+				{name}
+			</Tooltip.Content>
+		</Tooltip.Portal>
+	</Tooltip.Root>
+{/snippet}
+
 {#snippet chosen(field: ListField, options: NumericOption[])}
 	{#each filter[field] as id (id)}
 		<button
@@ -108,190 +134,167 @@
 	{/each}
 {/snippet}
 
-<div class="space-y-5">
-	{#snippet cardTypes()}
-		{#each CARD_TYPE_LIST as cardType (cardType)}
-			<button
-				type="button"
-				class="chip"
-				aria-pressed={filter.types.includes(cardType)}
-				onclick={() => (filter.types = toggle(filter.types, cardType))}
-			>
-				{CARD_TYPES[uiLanguage][cardType]}
-			</button>
-		{/each}
-	{/snippet}
-	{@render group(ui.cardType, cardTypes)}
+<Tooltip.Provider delayDuration={100} skipDelayDuration={0}>
+	<div class="space-y-5">
+		{#snippet cardTypes()}
+			{#each CARD_TYPE_LIST as cardType (cardType)}
+				<button
+					type="button"
+					class="chip"
+					aria-pressed={filter.types.includes(cardType)}
+					onclick={() => (filter.types = toggle(filter.types, cardType))}
+				>
+					{CARD_TYPES[uiLanguage][cardType]}
+				</button>
+			{/each}
+		{/snippet}
+		{@render group(ui.cardType, cardTypes)}
 
-	{#snippet attributes()}
-		{#each ATTRIBUTE_LIST as attribute (attribute)}
-			<button
-				type="button"
-				class="chip"
-				aria-pressed={filter.attributes.includes(attribute)}
-				onclick={() => (filter.attributes = toggle(filter.attributes, attribute))}
-			>
-				{ATTRIBUTES[uiLanguage][attribute]}
-			</button>
-		{/each}
-	{/snippet}
-	{@render group(ui.attribute, attributes)}
+		{#snippet attributes()}
+			{#each ATTRIBUTE_LIST as attribute (attribute)}
+				{@render iconToggle(
+					ATTRIBUTES[uiLanguage][attribute],
+					`attributes/${slug(attribute)}`,
+					filter.attributes.includes(attribute),
+					() => (filter.attributes = toggle(filter.attributes, attribute))
+				)}
+			{/each}
+		{/snippet}
+		{@render group(ui.attribute, attributes)}
 
-	{#snippet traits()}
-		{#each TRAITS as trait (trait)}
-			<button
-				type="button"
-				class="chip"
-				aria-pressed={filter.traits.includes(trait)}
-				onclick={() => (filter.traits = toggle(filter.traits, trait))}
-			>
-				{TRAIT_NAMES[uiLanguage][trait]}
-			</button>
-		{/each}
-	{/snippet}
-	{@render group(ui.monsterClass, traits)}
+		{#snippet traits()}
+			{#each TRAITS as trait (trait)}
+				<button
+					type="button"
+					class="chip"
+					aria-pressed={filter.traits.includes(trait)}
+					onclick={() => (filter.traits = toggle(filter.traits, trait))}
+				>
+					{TRAIT_NAMES[uiLanguage][trait]}
+				</button>
+			{/each}
+		{/snippet}
+		{@render group(ui.monsterClass, traits)}
 
-	<div class="grid gap-3">
-		{#each ranges as range (range.field)}
-			<fieldset class="grid grid-cols-[5.5rem_1fr_1fr] items-center gap-2">
-				<legend class="sr-only">{range.label}</legend>
-				<span class="text-sm font-semibold text-muted">{range.label}</span>
-				<input
+		<div class="grid gap-3">
+			{#each ranges as range (range.field)}
+				<fieldset class="grid grid-cols-[5.5rem_1fr_1fr] items-center gap-2">
+					<legend class="sr-only">{range.label}</legend>
+					<span class="text-sm font-semibold text-muted">{range.label}</span>
+					<input
+						class="field w-full"
+						type="number"
+						inputmode="numeric"
+						min="0"
+						max={range.max}
+						step={range.step}
+						placeholder={ui.min}
+						aria-label="{range.label} {ui.min}"
+						value={filter[range.field][0] ?? ''}
+						oninput={(event) => {
+							setRange(range.field, 0, event.currentTarget.value);
+						}}
+					/>
+					<input
+						class="field w-full"
+						type="number"
+						inputmode="numeric"
+						min="0"
+						max={range.max}
+						step={range.step}
+						placeholder={ui.max}
+						aria-label="{range.label} {ui.max}"
+						value={filter[range.field][1] ?? ''}
+						oninput={(event) => {
+							setRange(range.field, 1, event.currentTarget.value);
+						}}
+					/>
+				</fieldset>
+			{/each}
+		</div>
+
+		{#snippet raceChips()}
+			{#each races as option (option.key)}
+				{@render iconToggle(
+					option.name,
+					`races/${slug(option.key)}`,
+					filter.races.includes(option.key),
+					() => (filter.races = toggle(filter.races, option.key))
+				)}
+			{/each}
+		{/snippet}
+		{@render group(ui.race, raceChips)}
+
+		{#snippet effectChips()}
+			{#each effects as option (option.key)}
+				<button
+					type="button"
+					class="chip"
+					aria-pressed={filter.effects.includes(option.key)}
+					onclick={() => (filter.effects = toggle(filter.effects, option.key))}
+				>
+					{option.name}
+				</button>
+			{/each}
+		{/snippet}
+		{@render group(ui.effects, effectChips)}
+
+		{#snippet icons()}
+			{#each ICON_LIST as icon (icon)}
+				{@render iconToggle(
+					ICONS[uiLanguage][icon],
+					icon === 'Normal' ? null : `properties/${slug(icon)}`,
+					filter.icons.includes(icon),
+					() => (filter.icons = toggle(filter.icons, icon))
+				)}
+			{/each}
+		{/snippet}
+		{@render group(ui.icon, icons)}
+
+		{#snippet rarities()}
+			{#each RARITY_LIST as rarity (rarity)}
+				<button
+					type="button"
+					class="chip"
+					aria-pressed={filter.rarities.includes(rarity)}
+					onclick={() => (filter.rarities = toggle(filter.rarities, rarity))}
+				>
+					{RARITIES[uiLanguage][rarity]}
+				</button>
+			{/each}
+		{/snippet}
+		{@render group(ui.rarity, rarities)}
+
+		{#each selectGroups as selectGroup (selectGroup.field)}
+			<fieldset class="space-y-2">
+				<legend class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
+					{selectGroup.label}
+				</legend>
+				<select
 					class="field w-full"
-					type="number"
-					inputmode="numeric"
-					min="0"
-					max={range.max}
-					step={range.step}
-					placeholder={ui.min}
-					aria-label="{range.label} {ui.min}"
-					value={filter[range.field][0] ?? ''}
-					oninput={(event) => {
-						setRange(range.field, 0, event.currentTarget.value);
+					aria-label={selectGroup.label}
+					onchange={(event) => {
+						addFromSelect(selectGroup.field, event);
 					}}
-				/>
-				<input
-					class="field w-full"
-					type="number"
-					inputmode="numeric"
-					min="0"
-					max={range.max}
-					step={range.step}
-					placeholder={ui.max}
-					aria-label="{range.label} {ui.max}"
-					value={filter[range.field][1] ?? ''}
-					oninput={(event) => {
-						setRange(range.field, 1, event.currentTarget.value);
-					}}
-				/>
+				>
+					<option value="">—</option>
+					{#each selectGroup.options as option (option.key)}
+						<option value={option.key}>{option.name}</option>
+					{/each}
+				</select>
+				<div class="flex flex-wrap gap-1.5">
+					{@render chosen(selectGroup.field, selectGroup.options)}
+				</div>
 			</fieldset>
 		{/each}
-	</div>
 
-	{#snippet raceChips()}
-		<Tooltip.Provider delayDuration={100} skipDelayDuration={0}>
-			{#each races as option (option.key)}
-				<Tooltip.Root>
-					<Tooltip.Trigger
-						type="button"
-						class="icon-button"
-						aria-label={option.name}
-						aria-pressed={filter.races.includes(option.key)}
-						onclick={() => (filter.races = toggle(filter.races, option.key))}
-					>
-						<img
-							src={staticUrl(`icons/races/${raceIconName(option.key)}.svg`)}
-							alt=""
-							width="32"
-							height="32"
-							class="pixelated"
-						/>
-					</Tooltip.Trigger>
-					<Tooltip.Portal>
-						<Tooltip.Content
-							sideOffset={6}
-							class="z-50 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text shadow-lg"
-						>
-							{option.name}
-						</Tooltip.Content>
-					</Tooltip.Portal>
-				</Tooltip.Root>
-			{/each}
-		</Tooltip.Provider>
-	{/snippet}
-	{@render group(ui.race, raceChips)}
-
-	{#snippet effectChips()}
-		{#each effects as option (option.key)}
-			<button
-				type="button"
-				class="chip"
-				aria-pressed={filter.effects.includes(option.key)}
-				onclick={() => (filter.effects = toggle(filter.effects, option.key))}
-			>
-				{option.name}
-			</button>
-		{/each}
-	{/snippet}
-	{@render group(ui.effects, effectChips)}
-
-	{#snippet icons()}
-		{#each ICON_LIST as icon (icon)}
-			<button
-				type="button"
-				class="chip"
-				aria-pressed={filter.icons.includes(icon)}
-				onclick={() => (filter.icons = toggle(filter.icons, icon))}
-			>
-				{ICONS[uiLanguage][icon]}
-			</button>
-		{/each}
-	{/snippet}
-	{@render group(ui.icon, icons)}
-
-	{#snippet rarities()}
-		{#each RARITY_LIST as rarity (rarity)}
-			<button
-				type="button"
-				class="chip"
-				aria-pressed={filter.rarities.includes(rarity)}
-				onclick={() => (filter.rarities = toggle(filter.rarities, rarity))}
-			>
-				{RARITIES[uiLanguage][rarity]}
-			</button>
-		{/each}
-	{/snippet}
-	{@render group(ui.rarity, rarities)}
-
-	{#each selectGroups as selectGroup (selectGroup.field)}
-		<fieldset class="space-y-2">
-			<legend class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
-				{selectGroup.label}
-			</legend>
-			<select
-				class="field w-full"
-				aria-label={selectGroup.label}
-				onchange={(event) => {
-					addFromSelect(selectGroup.field, event);
-				}}
-			>
-				<option value="">—</option>
-				{#each selectGroup.options as option (option.key)}
-					<option value={option.key}>{option.name}</option>
+		<label class="grid gap-2">
+			<span class="text-xs font-semibold tracking-wide text-muted uppercase">{ui.sort}</span>
+			<select class="field" bind:value={filter.sort}>
+				{#each SORTS as sort (sort)}
+					<option value={sort}>{SORT_NAMES[uiLanguage][sort]}</option>
 				{/each}
 			</select>
-			<div class="flex flex-wrap gap-1.5">
-				{@render chosen(selectGroup.field, selectGroup.options)}
-			</div>
-		</fieldset>
-	{/each}
-
-	<label class="grid gap-2">
-		<span class="text-xs font-semibold tracking-wide text-muted uppercase">{ui.sort}</span>
-		<select class="field" bind:value={filter.sort}>
-			{#each SORTS as sort (sort)}
-				<option value={sort}>{SORT_NAMES[uiLanguage][sort]}</option>
-			{/each}
-		</select>
-	</label>
-</div>
+		</label>
+	</div>
+</Tooltip.Provider>
