@@ -7,20 +7,20 @@ import type { RawCard } from '#lib/data/types.ts';
  */
 const isGameAltArtId = (id: number) => id >= 3801 && id <= 3859;
 
-export interface ArtVariants<C> {
-	original: C;
+export interface ArtVariants<CardT> {
+	original: CardT;
 	/** Every other version, by id. */
-	alternates: C[];
+	alternates: CardT[];
 }
 
 /** The original and alternate artworks of a card; null when it has no other version. */
-export function artVariants<C extends Pick<RawCard, 'id' | 'sn'>>(
-	card: C,
-	byId: Map<number, C>
-): ArtVariants<C> | null {
+export function artVariants<CardT extends Pick<RawCard, 'id' | 'sn'>>(
+	card: CardT,
+	byId: Map<number, CardT>
+): ArtVariants<CardT> | null {
 	if (!card.sn?.length) return null;
-	const group = [card, ...card.sn.map((id) => byId.get(id)).filter((c) => c !== undefined)];
-	group.sort((a, b) => a.id - b.id);
-	const original = group.find((c) => !isGameAltArtId(c.id)) ?? card;
-	return { original, alternates: group.filter((c) => c !== original) };
+	const group = [card, ...card.sn.map((id) => byId.get(id)).filter((other) => other !== undefined)];
+	group.sort((first, second) => first.id - second.id);
+	const original = group.find((other) => !isGameAltArtId(other.id)) ?? card;
+	return { original, alternates: group.filter((other) => other !== original) };
 }

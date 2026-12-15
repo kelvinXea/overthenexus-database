@@ -9,14 +9,14 @@ export interface Concept {
 	pattern: RegExp;
 }
 
-const c = (id: string, keys: string[], parts: string[]): Concept => ({
+const concept = (id: string, keys: string[], parts: string[]): Concept => ({
 	id,
 	keys,
 	pattern: new RegExp(parts.join('|'))
 });
 
 export const CONCEPTS: Concept[] = [
-	c(
+	concept(
 		'draw',
 		[
 			'robo',
@@ -44,7 +44,7 @@ export const CONCEPTS: Concept[] = [
 			'드로우'
 		]
 	),
-	c(
+	concept(
 		'destroy',
 		[
 			'destruir',
@@ -67,7 +67,7 @@ export const CONCEPTS: Concept[] = [
 			'파괴'
 		]
 	),
-	c(
+	concept(
 		'negate',
 		['negar', 'niega', 'anular', 'anula', 'negate', 'negates', 'annuler', 'annullare'],
 		[
@@ -80,7 +80,7 @@ export const CONCEPTS: Concept[] = [
 			'무효'
 		]
 	),
-	c(
+	concept(
 		'add',
 		['anadir', 'anade', 'buscar', 'add', 'search', 'ajouter', 'aggiungi'],
 		[
@@ -94,7 +94,7 @@ export const CONCEPTS: Concept[] = [
 			'패에 넣'
 		]
 	),
-	c(
+	concept(
 		'discard',
 		['descartar', 'descarta', 'descarte', 'discard', 'discards', 'defausser', 'scartare'],
 		[
@@ -107,7 +107,7 @@ export const CONCEPTS: Concept[] = [
 			'버리'
 		]
 	),
-	c(
+	concept(
 		'special-summon',
 		['especial', 'special'],
 		[
@@ -120,7 +120,7 @@ export const CONCEPTS: Concept[] = [
 			'특수 소환'
 		]
 	),
-	c(
+	concept(
 		'banish',
 		['desterrar', 'destierra', 'retirar', 'banish', 'remove'],
 		[
@@ -134,7 +134,7 @@ export const CONCEPTS: Concept[] = [
 			'게임에서 제외'
 		]
 	),
-	c(
+	concept(
 		'damage',
 		['dano', 'danos', 'damage', 'degats', 'schaden', 'danno'],
 		[
@@ -150,7 +150,7 @@ export const CONCEPTS: Concept[] = [
 ];
 
 const BY_KEY = new Map<string, Concept>();
-for (const k of CONCEPTS) for (const key of k.keys) BY_KEY.set(key, k);
+for (const entry of CONCEPTS) for (const key of entry.keys) BY_KEY.set(key, entry);
 
 export function conceptOf(word: string): Concept | undefined {
 	return BY_KEY.get(word);

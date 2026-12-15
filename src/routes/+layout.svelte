@@ -11,7 +11,7 @@
 	prefs.init();
 	void data.load();
 
-	const t = $derived(UI[uiLang(prefs.lang)]);
+	const ui = $derived(UI[uiLang(prefs.lang)]);
 	$effect(() => {
 		document.documentElement.lang = prefs.lang;
 	});
@@ -19,8 +19,8 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>{t.title}</title>
-	<meta name="description" content={t.description} />
+	<title>{ui.title}</title>
+	<meta name="description" content={ui.description} />
 </svelte:head>
 
 <div class="flex min-h-dvh flex-col">
@@ -28,10 +28,10 @@
 	<main class="mx-auto w-full max-w-6xl flex-1 px-4 py-4">
 		{#if data.error}
 			<p class="rounded-lg border border-frame-trap/60 bg-frame-trap/10 p-4">
-				{t.error} <code class="text-sm text-muted">{data.error}</code>
+				{ui.error} <code class="text-sm text-muted">{data.error}</code>
 			</p>
 		{:else if !data.game}
-			<p class="animate-pulse py-16 text-center text-muted">{t.loading}</p>
+			<p class="animate-pulse py-16 text-center text-muted">{ui.loading}</p>
 		{:else}
 			{@render children()}
 		{/if}
@@ -39,6 +39,6 @@
 	<footer
 		class="border-t border-border/70 px-4 py-6 text-center text-xs leading-relaxed text-muted"
 	>
-		<p class="mx-auto max-w-3xl">{t.notice}</p>
+		<p class="mx-auto max-w-3xl">{ui.notice}</p>
 	</footer>
 </div>

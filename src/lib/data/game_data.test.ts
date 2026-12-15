@@ -15,82 +15,86 @@ const DIR = resolve(__dirname, '../../../static/data');
 const present = existsSync(resolve(DIR, 'cards.json'));
 // An unchecked cast on purpose: schema.test.ts checks these files against their types.
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
-const read = <T>(f: string): T => JSON.parse(readFileSync(resolve(DIR, f), 'utf-8')) as T;
+const read = <T>(file: string): T => JSON.parse(readFileSync(resolve(DIR, file), 'utf-8')) as T;
 
 describe.skipIf(!present)('game data', () => {
 	const { cards } = present ? read<{ cards: RawCard[] }>('cards.json') : { cards: [] };
-	const byId = new Map(cards.map((c) => [c.id, c]));
+	const byId = new Map(cards.map((card) => [card.id, card]));
 
 	it('4305 cards and 148 Speed Spells', () => {
 		expect(cards.length).toBe(4305);
-		expect(cards.filter((c) => c.mk?.includes('v')).length).toBe(148);
+		expect(cards.filter((card) => card.mk?.includes('v')).length).toBe(148);
 	});
 
 	it('no CPU deck breaks the rule of its mode', () => {
 		const decks = read<CpuDeck[]>('cpu_decks.json');
 		const failures: string[] = [];
-		for (const d of decks) {
-			const mode = d.riding ? 'turbo' : 'normal';
-			for (const id of [...d.main, ...d.extra, ...d.side]) {
-				const c = byId.get(id);
-				if (!c || !allowedInMode(c, mode)) failures.push(`${d.deck}:${id}`);
+		for (const cpuDeck of decks) {
+			const mode = cpuDeck.riding ? 'turbo' : 'normal';
+			for (const id of [...cpuDeck.main, ...cpuDeck.extra, ...cpuDeck.side]) {
+				const card = byId.get(id);
+				if (!card || !allowedInMode(card, mode)) failures.push(`${cpuDeck.deck}:${id}`);
 			}
 		}
-		expect(decks.filter((d) => d.riding).length).toBeGreaterThan(0);
+		expect(decks.filter((cpuDeck) => cpuDeck.riding).length).toBeGreaterThan(0);
 		expect(failures).toEqual([]);
 	});
 
 	it('alternate artworks: the obtainable card of each group is the original', () => {
-		const obtainable = (c: RawCard) => Boolean(c.pk?.length || c.sd?.length);
+		const obtainable = (card: RawCard) => Boolean(card.pk?.length || card.sd?.length);
 		const groups = new Map<number, ReturnType<typeof artVariants<RawCard>>>();
-		for (const c of cards) {
-			const v = artVariants(c, byId);
-			if (v) groups.set(v.original.id, v);
+		for (const card of cards) {
+			const group = artVariants(card, byId);
+			if (group) groups.set(group.original.id, group);
 		}
 		expect(groups.size).toBe(16);
-		for (const v of groups.values()) {
-			expect(v!.alternates.some(obtainable)).toBe(false);
-			if ([v!.original, ...v!.alternates].some(obtainable))
-				expect(obtainable(v!.original)).toBe(true);
+		for (const group of groups.values()) {
+			expect(group!.alternates.some(obtainable)).toBe(false);
+			if ([group!.original, ...group!.alternates].some(obtainable))
+				expect(obtainable(group!.original)).toBe(true);
 		}
 		expect(artVariants(byId.get(3808)!, byId)!.original.id).toBe(4041);
-		expect(artVariants(byId.get(4041)!, byId)!.alternates.map((c) => c.id)).toEqual([
+		expect(artVariants(byId.get(4041)!, byId)!.alternates.map((card) => card.id)).toEqual([
 			3808, 3851, 5165
 		]);
 	});
 
 	it('real search: "robo", English name and the combined filter', () => {
-		const cs: Card[] = cards.map((c, i) => ({ ...c, i }));
+		const all: Card[] = cards.map((card, row) => ({ ...card, i: row }));
 		const names = read<Record<string, string[]>>('names.json');
 		const es = read<string[]>('texts/es.json');
 		const en = read<string[]>('texts/en.json');
 		const index: TextIndex = {
-			names: cs.map((_, i) => ' ' + LANGS.map((l) => normalize(names[l]?.[i] ?? '')).join(' | ')),
-			texts: cs.map((_, i) => ' ' + normalize(es[i] ?? '') + ' | ' + normalize(en[i] ?? ''))
+			names: all.map(
+				(_, row) => ' ' + LANGS.map((code) => normalize(names[code]?.[row] ?? '')).join(' | ')
+			),
+			texts: all.map((_, row) => ' ' + normalize(es[row] ?? '') + ' | ' + normalize(en[row] ?? ''))
 		};
-		const robo = cs.filter(textMatcher('robo', index)).length;
-		const draw = cs.filter(textMatcher('draw', index)).length;
+		const robo = all.filter(textMatcher('robo', index)).length;
+		const draw = all.filter(textMatcher('draw', index)).length;
 		expect(robo).toBeGreaterThan(250);
 		expect(draw).toBe(robo);
-		const bewd = cs.find((c) => c.pw === '89631139')!;
-		expect(cs.filter(textMatcher('blue-eyes white', index)).map((c) => c.id)).toContain(bewd.id);
-		const f = {
+		const bewd = all.find((card) => card.pw === '89631139')!;
+		expect(all.filter(textMatcher('blue-eyes white', index)).map((card) => card.id)).toContain(
+			bewd.id
+		);
+		const filter = {
 			...emptyFilter(),
 			level: [4, 4] as [number, number],
 			attributes: ['FIRE' as const],
 			atk: [null, 1500] as [null, number],
 			effects: [3]
 		};
-		const r = applyFilter(cs, f, 'normal', index);
-		expect(r.length).toBe(6);
+		const found = applyFilter(all, filter, 'normal', index);
+		expect(found.length).toBe(6);
 		expect(
-			r.every(
-				(c) =>
-					c.lv === 4 &&
-					c.at === 'FIRE' &&
-					typeof c.atk === 'number' &&
-					c.atk <= 1500 &&
-					c.gb?.includes(3)
+			found.every(
+				(card) =>
+					card.lv === 4 &&
+					card.at === 'FIRE' &&
+					typeof card.atk === 'number' &&
+					card.atk <= 1500 &&
+					card.gb?.includes(3)
 			)
 		).toBe(true);
 	});

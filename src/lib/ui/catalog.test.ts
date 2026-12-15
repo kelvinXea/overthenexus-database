@@ -18,7 +18,11 @@ describe('catalogOptions', () => {
 	});
 
 	it('keeps the game order when not alphabetical', () => {
-		expect(catalogOptions(catalog, 'ja', false).map((o) => o.key)).toEqual(['1', '2', '111']);
+		expect(catalogOptions(catalog, 'ja', false).map((option) => option.key)).toEqual([
+			'1',
+			'2',
+			'111'
+		]);
 	});
 
 	it('accepts a missing catalog', () => {

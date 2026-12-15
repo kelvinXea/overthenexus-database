@@ -15,19 +15,19 @@ import {
 const PREFS_KEY = 'otn.preferences.v1';
 
 function initialLang(): Lang {
-	const nav = (typeof navigator !== 'undefined' ? navigator.language : 'es').slice(0, 2);
-	return (LANGS as readonly string[]).includes(nav) ? (nav as Lang) : 'en';
+	const browserLang = (typeof navigator !== 'undefined' ? navigator.language : 'es').slice(0, 2);
+	return (LANGS as readonly string[]).includes(browserLang) ? (browserLang as Lang) : 'en';
 }
 
 function readPrefs(): { lang: Lang; mode: Mode } {
 	try {
-		const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as {
+		const stored = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as {
 			lang?: unknown;
 			mode?: unknown;
 		};
 		return {
-			lang: LANGS.find((l) => l === p.lang) ?? initialLang(),
-			mode: p.mode === 'turbo' ? 'turbo' : 'normal'
+			lang: LANGS.find((code) => code === stored.lang) ?? initialLang(),
+			mode: stored.mode === 'turbo' ? 'turbo' : 'normal'
 		};
 	} catch {
 		return { lang: initialLang(), mode: 'normal' };
@@ -39,9 +39,9 @@ class Prefs {
 	mode = $state<Mode>('normal');
 
 	init() {
-		const p = readPrefs();
-		this.lang = p.lang;
-		this.mode = p.mode;
+		const stored = readPrefs();
+		this.lang = stored.lang;
+		this.mode = stored.mode;
 		$effect.root(() => {
 			$effect(() => {
 				localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: this.lang, mode: this.mode }));
@@ -64,9 +64,9 @@ export interface GameData {
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
-	const r = await fetch(staticUrl(path));
-	if (!r.ok) throw new Error(`${path}: ${r.status}`);
-	return r.json() as Promise<T>;
+	const response = await fetch(staticUrl(path));
+	if (!response.ok) throw new Error(`${path}: ${response.status}`);
+	return response.json() as Promise<T>;
 }
 
 class DataStore {
@@ -85,44 +85,45 @@ class DataStore {
 	async load() {
 		if (this.game) return;
 		try {
-			const [c, names, catalogs, packs] = await Promise.all([
+			const [cardsFile, names, catalogs, packs] = await Promise.all([
 				fetchJson<{ art: ArtInfo; cards: RawCard[] }>('data/cards.json'),
 				fetchJson<Record<Lang, string[]>>('data/names.json'),
 				fetchJson<Catalogs>('data/catalogs.json'),
 				fetchJson<Pack[]>('data/packs.json')
 			]);
-			const cards: Card[] = c.cards.map((x, i) => ({ ...x, i }));
+			const cards: Card[] = cardsFile.cards.map((raw, row) => ({ ...raw, i: row }));
 			const cellsPerSheet: number[] = [];
-			for (const x of cards)
-				if (x.img) cellsPerSheet[x.img[0]] = Math.max(cellsPerSheet[x.img[0]] ?? 0, x.img[1] + 1);
+			for (const card of cards)
+				if (card.img)
+					cellsPerSheet[card.img[0]] = Math.max(cellsPerSheet[card.img[0]] ?? 0, card.img[1] + 1);
 			this.game = {
 				cards,
-				byId: new Map(cards.map((x) => [x.id, x])),
+				byId: new Map(cards.map((card) => [card.id, card])),
 				names,
 				catalogs,
 				packs,
-				art: c.art,
-				sheetRows: Array.from(cellsPerSheet, (n: number | undefined) =>
-					Math.ceil((n ?? 1) / c.art.per_row)
+				art: cardsFile.art,
+				sheetRows: Array.from(cellsPerSheet, (count: number | undefined) =>
+					Math.ceil((count ?? 1) / cardsFile.art.per_row)
 				),
 				normalizedNames: cards.map(
-					(_, i) => ' ' + LANGS.map((l) => normalize(names[l][i])).join(' | ')
+					(_, row) => ' ' + LANGS.map((lang) => normalize(names[lang][row])).join(' | ')
 				)
 			};
-		} catch (e) {
-			this.error = String(e);
+		} catch (error) {
+			this.error = String(error);
 		}
 	}
 
 	loadTexts(lang: Lang): Promise<void> {
-		let p = this.#loading.get(lang);
-		if (!p) {
-			p = fetchJson<string[]>(`data/texts/${lang}.json`).then((t) => {
-				this.texts = { ...this.texts, [lang]: t };
+		let pending = this.#loading.get(lang);
+		if (!pending) {
+			pending = fetchJson<string[]>(`data/texts/${lang}.json`).then((texts) => {
+				this.texts = { ...this.texts, [lang]: texts };
 			});
-			this.#loading.set(lang, p);
+			this.#loading.set(lang, pending);
 		}
-		return p;
+		return pending;
 	}
 }
 export const data = new DataStore();
@@ -134,10 +135,12 @@ export function buildTextIndex(
 	lang: Lang
 ): TextIndex | null {
 	const langs: Lang[] = lang === 'en' ? ['en'] : [lang, 'en'];
-	const lists = langs.map((l) => texts[l]).filter((x) => x !== undefined);
+	const lists = langs.map((code) => texts[code]).filter((list) => list !== undefined);
 	if (lists.length < langs.length) return null;
 	return {
 		names: game.normalizedNames,
-		texts: game.cards.map((_, i) => ' ' + lists.map((x) => normalize(x[i] ?? '')).join(' | '))
+		texts: game.cards.map(
+			(_, row) => ' ' + lists.map((list) => normalize(list[row] ?? '')).join(' | ')
+		)
 	};
 }

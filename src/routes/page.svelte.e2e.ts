@@ -44,3 +44,12 @@ test('back from a card restores a type filter chosen in the panel', async ({ pag
 	expect(page.url()).toContain('t=M');
 	await expect(monsters).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('a monster card shows its class in the sheet and in the list', async ({ page }) => {
+	await page.goto('/#/card/4041');
+	await expect(
+		page.locator('dt', { hasText: /^(Clase|Monster class)/ }).locator('+ dd')
+	).toHaveText('Normal');
+	await page.goto('/#/?q=dark magician&t=M');
+	await expect(page.locator('a[href^="#/card/"]').first()).toContainText(/(Normal|Effect|Efecto)/);
+});

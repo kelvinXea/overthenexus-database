@@ -21,7 +21,7 @@ import {
 const lang = z.enum(LANGS);
 const localized = z.record(lang, z.string());
 const ids = z.array(z.int());
-const opt = <T extends z.ZodType>(t: T) => t.exactOptional();
+const opt = <T extends z.ZodType>(schema: T) => schema.exactOptional();
 
 const FRAMES = [
 	'Normal',
@@ -121,17 +121,18 @@ expectTypeOf<z.infer<typeof cpuDeck>>().toEqualTypeOf<CpuDeck>();
 const DIR = resolve(__dirname, '../../../static/data');
 const present = existsSync(resolve(DIR, 'cards.json'));
 // The body of a skipped describe still runs, so reading must not throw without data.
-const read = (f: string): unknown =>
-	present ? JSON.parse(readFileSync(resolve(DIR, f), 'utf-8')) : null;
+const read = (file: string): unknown =>
+	present ? JSON.parse(readFileSync(resolve(DIR, file), 'utf-8')) : null;
 
 /** Data from a file whose own test failed: the tests built on it fail too, with this message. */
-function need<T>(x: T | undefined, file: string): T {
-	if (x === undefined) throw new Error(`${file} does not match its schema`);
-	return x;
+function need<T>(value: T | undefined, file: string): T {
+	if (value === undefined) throw new Error(`${file} does not match its schema`);
+	return value;
 }
 
 /** Every issue with its path: the default message is hard to read. */
-const problems = (r: z.ZodSafeParseResult<unknown>) => (r.success ? '' : z.prettifyError(r.error));
+const problems = (result: z.ZodSafeParseResult<unknown>) =>
+	result.success ? '' : z.prettifyError(result.error);
 
 describe.skipIf(!present)('real data matches the types', () => {
 	const results = {
@@ -146,8 +147,8 @@ describe.skipIf(!present)('real data matches the types', () => {
 	const catalog = () => need(results['catalogs.json'].data, 'catalogs.json');
 	const packs = results['packs.json'].data ?? [];
 	const decks = results['cpu_decks.json'].data ?? [];
-	const cardIds = new Set(cards.map((c) => c.id));
-	const packIds = new Set(packs.map((p) => p.pack));
+	const cardIds = new Set(cards.map((card) => card.id));
+	const packIds = new Set(packs.map((pack) => pack.pack));
 
 	it.each(Object.keys(results))('%s', (file) => {
 		expect(problems(results[file as keyof typeof results])).toBe('');
@@ -156,12 +157,15 @@ describe.skipIf(!present)('real data matches the types', () => {
 	it('names and texts: one non-empty string per card, in every language', () => {
 		const perLang = z.array(z.string().min(1)).length(4305);
 		expect(problems(z.record(lang, perLang).safeParse(read('names.json')))).toBe('');
-		for (const l of LANGS) expect(problems(perLang.safeParse(read(`texts/${l}.json`))), l).toBe('');
+		for (const code of LANGS)
+			expect(problems(perLang.safeParse(read(`texts/${code}.json`))), code).toBe('');
 	});
 
 	it('card ids and indexes are unique; n is 1..N', () => {
 		expect(cardIds.size).toBe(cards.length);
-		expect(cards.map((c) => c.n).sort((a, b) => a - b)).toEqual(cards.map((_, i) => i + 1));
+		expect(cards.map((card) => card.n).sort((first, second) => first - second)).toEqual(
+			cards.map((_, row) => row + 1)
+		);
 	});
 
 	it('every reference points to something that exists', () => {
@@ -169,46 +173,50 @@ describe.skipIf(!present)('real data matches the types', () => {
 		const check = (ok: boolean, what: string) => ok || missing.push(what);
 		const cat = catalog();
 		const perSheet = need(art, 'cards.json').per_sheet;
-		const has = (rec: Record<string, unknown>, k: number | string) => Object.hasOwn(rec, k);
-		for (const c of cards) {
-			for (const x of [...(c.rc ?? []), ...(c.sn ?? [])])
-				check(cardIds.has(x), `${c.id} card ${x}`);
-			for (const p of c.pk ?? []) check(packIds.has(p), `${c.id} pk ${p}`);
-			for (const [p] of c.sd ?? []) check(packIds.has(p), `${c.id} sd ${p}`);
-			for (const a of c.ar ?? []) check(has(cat.archetypes, a), `${c.id} ar ${a}`);
-			for (const a of c.ch ?? []) check(has(cat.characteristics, a), `${c.id} ch ${a}`);
-			for (const g of c.gb ?? []) check(has(cat.search_genre_bits, g), `${c.id} gb ${g}`);
-			if (c.ra) check(has(cat.races, c.ra), `${c.id} ra ${c.ra}`);
-			if (c.img) check(c.img[1] < perSheet, `${c.id} img ${c.img[1]}`);
+		const has = (rec: Record<string, unknown>, key: number | string) => Object.hasOwn(rec, key);
+		for (const card of cards) {
+			for (const id of [...(card.rc ?? []), ...(card.sn ?? [])])
+				check(cardIds.has(id), `${card.id} card ${id}`);
+			for (const pack of card.pk ?? []) check(packIds.has(pack), `${card.id} pk ${pack}`);
+			for (const [pack] of card.sd ?? []) check(packIds.has(pack), `${card.id} sd ${pack}`);
+			for (const id of card.ar ?? []) check(has(cat.archetypes, id), `${card.id} ar ${id}`);
+			for (const id of card.ch ?? []) check(has(cat.characteristics, id), `${card.id} ch ${id}`);
+			for (const bit of card.gb ?? [])
+				check(has(cat.search_genre_bits, bit), `${card.id} gb ${bit}`);
+			if (card.ra) check(has(cat.races, card.ra), `${card.id} ra ${card.ra}`);
+			if (card.img) check(card.img[1] < perSheet, `${card.id} img ${card.img[1]}`);
 		}
-		for (const d of decks)
-			for (const id of [...d.main, ...d.extra, ...d.side])
-				check(cardIds.has(id), `${d.deck} card ${id}`);
+		for (const deck of decks)
+			for (const id of [...deck.main, ...deck.extra, ...deck.side])
+				check(cardIds.has(id), `${deck.deck} card ${id}`);
 		expect(missing).toEqual([]);
 	});
 
 	it('sort_order lists every card once per language', () => {
 		const cat = catalog();
-		const sorted = [...cardIds].sort((a, b) => a - b);
-		for (const l of LANGS)
+		const sorted = [...cardIds].sort((first, second) => first - second);
+		for (const code of LANGS)
 			expect(
-				[...cat.sort_order[l]].sort((a, b) => a - b),
-				l
+				[...cat.sort_order[code]].sort((first, second) => first - second),
+				code
 			).toEqual(sorted);
 	});
 
 	it('only monsters have monster fields; only spells and traps have an icon', () => {
-		const wrong = cards.filter((c) =>
-			c.t === 'M'
+		const wrong = cards.filter((card) =>
+			card.t === 'M'
 				? // Tokens that copy another monster (Clone Token…) have no attribute and level 0.
-					c.ic !== undefined || c.lv === undefined || (c.at === undefined && c.fr !== 'Token')
-				: [c.at, c.ra, c.lv, c.atk, c.def].some((v) => v !== undefined) || !c.ic
+					card.ic !== undefined ||
+					card.lv === undefined ||
+					(card.at === undefined && card.fr !== 'Token')
+				: [card.at, card.ra, card.lv, card.atk, card.def].some((value) => value !== undefined) ||
+					!card.ic
 		);
-		expect(wrong.map((c) => c.id)).toEqual([]);
+		expect(wrong.map((card) => card.id)).toEqual([]);
 	});
 
 	it('structure decks in packs.json have their deck file', () => {
-		for (const p of packs)
-			expect(p.kind === 'structure_deck', `pack ${p.pack}`).toBe(!!p.deck_file);
+		for (const pack of packs)
+			expect(pack.kind === 'structure_deck', `pack ${pack.pack}`).toBe(!!pack.deck_file);
 	});
 });

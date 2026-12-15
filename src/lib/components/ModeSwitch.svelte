@@ -3,31 +3,31 @@
 	import type { Mode } from '#lib/data/types.ts';
 	import { UI, uiLang } from '#lib/ui/strings.ts';
 
-	const t = $derived(UI[uiLang(prefs.lang)]);
+	const ui = $derived(UI[uiLang(prefs.lang)]);
 	const modes: Mode[] = ['normal', 'turbo'];
 </script>
 
 <div
 	class="inline-flex shrink-0 rounded-full border border-border bg-surface p-0.5"
 	role="radiogroup"
-	aria-label={t.modeLabel}
+	aria-label={ui.modeLabel}
 >
-	{#each modes as m (m)}
+	{#each modes as mode (mode)}
 		<button
 			type="button"
 			role="radio"
-			aria-checked={prefs.mode === m}
-			title={m === 'normal' ? t.modeHelpNormal : t.modeHelpTurbo}
+			aria-checked={prefs.mode === mode}
+			title={mode === 'normal' ? ui.modeHelpNormal : ui.modeHelpTurbo}
 			class="min-h-9 rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors
-				{prefs.mode === m
-				? m === 'turbo'
+				{prefs.mode === mode
+				? mode === 'turbo'
 					? 'bg-turbo text-background'
 					: 'bg-gold text-background'
 				: 'text-muted hover:text-text'}"
-			onclick={() => (prefs.mode = m)}
+			onclick={() => (prefs.mode = mode)}
 		>
-			<span class="sm:hidden">{m === 'normal' ? t.modeNormalShort : t.modeTurboShort}</span>
-			<span class="hidden sm:inline">{m === 'normal' ? t.modeNormal : t.modeTurbo}</span>
+			<span class="sm:hidden">{mode === 'normal' ? ui.modeNormalShort : ui.modeTurboShort}</span>
+			<span class="hidden sm:inline">{mode === 'normal' ? ui.modeNormal : ui.modeTurbo}</span>
 		</button>
 	{/each}
 </div>

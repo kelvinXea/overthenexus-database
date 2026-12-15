@@ -3,7 +3,7 @@ import type { Sort, Trait } from '#lib/search/filters.ts';
 
 /** Interface language: Spanish when cards are shown in Spanish, English otherwise [D]. */
 export type UiLang = 'es' | 'en';
-export const uiLang = (l: Lang): UiLang => (l === 'es' ? 'es' : 'en');
+export const uiLang = (lang: Lang): UiLang => (lang === 'es' ? 'es' : 'en');
 
 const ES = {
 	title: 'Enciclopedia de Over the Nexus',
@@ -23,11 +23,12 @@ const ES = {
 	search: 'Nombre o texto (cualquier idioma): «robar», "draw", dragón…',
 	filters: 'Filtros',
 	clear: 'Limpiar',
-	results: (n: number) => (n === 1 ? '1 carta' : `${n.toLocaleString('es')} cartas`),
-	showResults: (n: number) => `Ver ${n.toLocaleString('es')} cartas`,
+	results: (count: number) => (count === 1 ? '1 carta' : `${count.toLocaleString('es')} cartas`),
+	showResults: (count: number) => `Ver ${count.toLocaleString('es')} cartas`,
 	cardType: 'Tipo de carta',
 	attribute: 'Atributo',
 	race: 'Tipo de monstruo',
+	monsterClass: 'Clase de monstruo',
 	traits: 'Clase de monstruo (todas a la vez)',
 	icon: 'Clase de mágica/trampa',
 	rarity: 'Rareza',
@@ -81,11 +82,12 @@ const EN: Dictionary = {
 	search: 'Name or text (any language): "draw", robar, dragon…',
 	filters: 'Filters',
 	clear: 'Clear',
-	results: (n: number) => (n === 1 ? '1 card' : `${n.toLocaleString('en')} cards`),
-	showResults: (n: number) => `Show ${n.toLocaleString('en')} cards`,
+	results: (count: number) => (count === 1 ? '1 card' : `${count.toLocaleString('en')} cards`),
+	showResults: (count: number) => `Show ${count.toLocaleString('en')} cards`,
 	cardType: 'Card type',
 	attribute: 'Attribute',
 	race: 'Monster type',
+	monsterClass: 'Monster class',
 	traits: 'Monster class (all at once)',
 	icon: 'Spell/Trap class',
 	rarity: 'Rarity',

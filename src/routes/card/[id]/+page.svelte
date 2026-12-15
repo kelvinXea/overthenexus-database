@@ -6,7 +6,7 @@
 	import { allowedInMode } from '#lib/rules/mode.ts';
 	import { artVariants } from '#lib/rules/variants.ts';
 	import { localName } from '#lib/ui/catalog.ts';
-	import { frameColor } from '#lib/ui/frame.ts';
+	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
 	import {
 		ATTRIBUTES,
 		CARD_TYPES,
@@ -17,8 +17,8 @@
 		uiLang
 	} from '#lib/ui/strings.ts';
 
-	const ul = $derived(uiLang(prefs.lang));
-	const t = $derived(UI[ul]);
+	const uiLanguage = $derived(uiLang(prefs.lang));
+	const ui = $derived(UI[uiLanguage]);
 	const game = $derived(data.loaded);
 	const card = $derived(game.byId.get(Number(page.params.id)));
 
@@ -26,56 +26,60 @@
 		void data.loadTexts(prefs.lang);
 	});
 
-	const nameOf = (c: Card) => game.names[prefs.lang][c.i];
-	const packName = (n: number) =>
-		localName(game.packs.find((p) => p.pack === n)?.name, prefs.lang) ?? `#${n}`;
+	const nameOf = (target: Card) => game.names[prefs.lang][target.i];
+	const packName = (number: number) =>
+		localName(game.packs.find((pack) => pack.pack === number)?.name, prefs.lang) ?? `#${number}`;
 
 	const banlists = $derived(
-		card?.bl ? Object.entries(card.bl).sort(([a], [b]) => b.localeCompare(a)) : []
+		card?.bl ? Object.entries(card.bl).sort(([first], [second]) => second.localeCompare(first)) : []
 	);
 	const related = $derived(
 		(card?.rc ?? [])
 			.filter((id) => id !== card?.id)
 			.map((id) => game.byId.get(id))
-			.filter((c) => c !== undefined)
+			.filter((other) => other !== undefined)
 	);
 	const variants = $derived(card ? artVariants(card, game.byId) : null);
 	const isOriginal = $derived(variants?.original === card);
-	const otherAlternates = $derived(variants?.alternates.filter((c) => c !== card) ?? []);
+	const otherAlternates = $derived(variants?.alternates.filter((other) => other !== card) ?? []);
 	/** Packs that are also listed as structure decks are shown once, with their copies. */
 	const packsOnly = $derived(
-		(card?.pk ?? []).filter((p) => !card?.sd?.some(([deck]) => deck === p))
+		(card?.pk ?? []).filter((pack) => !card?.sd?.some(([deck]) => deck === pack))
 	);
 
 	const details = $derived.by(() => {
 		if (!card) return [];
 		const rows: [string, string][] = [];
-		rows.push([t.cardType, CARD_TYPES[ul][card.t] + (card.ic ? ` · ${ICONS[ul][card.ic]}` : '')]);
-		if (card.at) rows.push([t.attribute, ATTRIBUTES[ul][card.at]]);
+		rows.push([
+			ui.cardType,
+			CARD_TYPES[uiLanguage][card.t] + (card.ic ? ` · ${ICONS[uiLanguage][card.ic]}` : '')
+		]);
+		if (card.at) rows.push([ui.attribute, ATTRIBUTES[uiLanguage][card.at]]);
 		if (card.ra)
-			rows.push([t.race, localName(game.catalogs.races[card.ra], prefs.lang) ?? card.ra]);
-		if (card.lv) rows.push([t.level, '★'.repeat(card.lv) + ` ${card.lv}`]);
+			rows.push([ui.race, localName(game.catalogs.races[card.ra], prefs.lang) ?? card.ra]);
+		if (card.t === 'M') rows.push([ui.monsterClass, monsterClass(card, uiLanguage)]);
+		if (card.lv) rows.push([ui.level, '★'.repeat(card.lv) + ` ${card.lv}`]);
 		if (card.t === 'M')
-			rows.push([`${t.atk} / ${t.def}`, `${card.atk ?? '?'} / ${card.def ?? '?'}`]);
-		if (card.rr) rows.push([t.rarity, RARITIES[ul][card.rr]]);
-		if (card.pw) rows.push([t.password, card.pw]);
-		if (card.dp) rows.push([t.dpPrice, String(card.dp)]);
-		if (card.sc !== undefined) rows.push([t.score, String(card.sc)]);
+			rows.push([`${ui.atk} / ${ui.def}`, `${card.atk ?? '?'} / ${card.def ?? '?'}`]);
+		if (card.rr) rows.push([ui.rarity, RARITIES[uiLanguage][card.rr]]);
+		if (card.pw) rows.push([ui.password, card.pw]);
+		if (card.dp) rows.push([ui.dpPrice, String(card.dp)]);
+		if (card.sc !== undefined) rows.push([ui.score, String(card.sc)]);
 		return rows;
 	});
 </script>
 
 <svelte:head>
-	{#if card}<title>{nameOf(card)} · {t.shortTitle}</title>{/if}
+	{#if card}<title>{nameOf(card)} · {ui.shortTitle}</title>{/if}
 </svelte:head>
 
 {#snippet versionChips(cards: Card[])}
 	<div class="flex flex-wrap gap-1.5">
-		{#each cards as c (c.id)}
-			<a class="chip pl-1" href="#/card/{c.id}">
-				<CardArt card={c} class="size-7 rounded-full" />
-				{nameOf(c)}
-				<span class="text-xs text-muted">#{c.id}</span>
+		{#each cards as version (version.id)}
+			<a class="chip pl-1" href="#/card/{version.id}">
+				<CardArt card={version} class="size-7 rounded-full" />
+				{nameOf(version)}
+				<span class="text-xs text-muted">#{version.id}</span>
 			</a>
 		{/each}
 	</div>
@@ -84,14 +88,14 @@
 <a
 	href="#/"
 	class="mb-4 inline-flex items-center gap-1 text-sm text-gold hover:underline"
-	onclick={(e) => {
+	onclick={(event) => {
 		if (history.length > 1) {
-			e.preventDefault();
+			event.preventDefault();
 			history.back();
 		}
 	}}
 >
-	← {t.back}
+	← {ui.back}
 </a>
 
 {#if !card}
@@ -105,7 +109,7 @@
 				></span>
 			</div>
 			<p class="text-xs text-muted">
-				{card.img ? (card.img[2] ? t.approxArt : '') : t.noArt}
+				{card.img ? (card.img[2] ? ui.approxArt : '') : ui.noArt}
 			</p>
 		</div>
 
@@ -114,23 +118,24 @@
 				<h1 class="text-2xl font-bold">{nameOf(card)}</h1>
 				<p class="mt-1 text-sm text-muted">
 					{LANGS.filter(
-						(l) => l !== prefs.lang && game.names[l][card.i] !== game.names[prefs.lang][card.i]
+						(lang) =>
+							lang !== prefs.lang && game.names[lang][card.i] !== game.names[prefs.lang][card.i]
 					)
-						.map((l) => game.names[l][card.i])
-						.filter((n, k, all) => all.indexOf(n) === k)
+						.map((lang) => game.names[lang][card.i])
+						.filter((name, position, all) => all.indexOf(name) === position)
 						.join(' · ')}
 				</p>
 				{#if !allowedInMode(card, prefs.mode)}
 					<p class="mt-3 rounded-lg border border-turbo/50 bg-turbo/10 px-3 py-2 text-sm">
-						{t.notInMode}
+						{ui.notInMode}
 					</p>
 				{/if}
 			</header>
 
 			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-				{#each details as [k, v] (k)}
-					<dt class="text-muted">{k}</dt>
-					<dd>{v}</dd>
+				{#each details as [label, value] (label)}
+					<dt class="text-muted">{label}</dt>
+					<dd>{value}</dd>
 				{/each}
 			</dl>
 
@@ -141,17 +146,17 @@
 			{#if variants}
 				{#if isOriginal}
 					<section>
-						<h2 class="mb-2 font-semibold">{t.altArts}</h2>
+						<h2 class="mb-2 font-semibold">{ui.altArts}</h2>
 						{@render versionChips(variants.alternates)}
 					</section>
 				{:else}
 					<section>
-						<h2 class="mb-2 font-semibold">{t.originalCard}</h2>
+						<h2 class="mb-2 font-semibold">{ui.originalCard}</h2>
 						{@render versionChips([variants.original])}
 					</section>
 					{#if otherAlternates.length}
 						<section>
-							<h2 class="mb-2 font-semibold">{t.otherAltArts}</h2>
+							<h2 class="mb-2 font-semibold">{ui.otherAltArts}</h2>
 							{@render versionChips(otherAlternates)}
 						</section>
 					{/if}
@@ -160,13 +165,13 @@
 
 			{#if packsOnly.length || card.sd?.length}
 				<section>
-					<h2 class="mb-2 font-semibold">{t.whereToGet}</h2>
+					<h2 class="mb-2 font-semibold">{ui.whereToGet}</h2>
 					<div class="flex flex-wrap gap-1.5">
-						{#each packsOnly as p (p)}
-							<a class="chip" href="#/?pk={p}">{packName(p)}</a>
+						{#each packsOnly as pack (pack)}
+							<a class="chip" href="#/?pk={pack}">{packName(pack)}</a>
 						{/each}
-						{#each card.sd ?? [] as [p, , copies] (p)}
-							<a class="chip" href="#/?pk={p}">{packName(p)} ×{copies}</a>
+						{#each card.sd ?? [] as [pack, , copies] (pack)}
+							<a class="chip" href="#/?pk={pack}">{packName(pack)} ×{copies}</a>
 						{/each}
 					</div>
 				</section>
@@ -174,12 +179,12 @@
 
 			{#if banlists.length}
 				<section>
-					<h2 class="mb-2 font-semibold">{t.banlist}</h2>
+					<h2 class="mb-2 font-semibold">{ui.banlist}</h2>
 					<ul class="flex flex-wrap gap-1.5 text-sm">
 						{#each banlists as [date, status] (date)}
 							<li class="rounded-md border border-border px-2 py-1">
 								<span class="text-muted">{date}</span>
-								{t.banStatus[status]}
+								{ui.banStatus[status]}
 							</li>
 						{/each}
 					</ul>
@@ -188,10 +193,10 @@
 
 			{#if related.length}
 				<section>
-					<h2 class="mb-2 font-semibold">{t.related}</h2>
+					<h2 class="mb-2 font-semibold">{ui.related}</h2>
 					<div class="flex flex-wrap gap-1.5">
-						{#each related as c (c.id)}
-							<a class="chip" href="#/card/{c.id}">{nameOf(c)}</a>
+						{#each related as other (other.id)}
+							<a class="chip" href="#/card/{other.id}">{nameOf(other)}</a>
 						{/each}
 					</div>
 				</section>

@@ -24,18 +24,18 @@ const LISTS = {
 const NUMBERS = { ef: 'effects', ar: 'archetypes', ch: 'characteristics', pk: 'packs' } as const;
 const RANGES = { lv: 'level', atk: 'atk', def: 'def' } as const;
 
-function rangeToText([a, b]: Range): string | null {
-	if (a === null && b === null) return null;
-	if (a !== null && a === b) return String(a);
-	return `${a ?? ''}-${b ?? ''}`;
+function rangeToText([min, max]: Range): string | null {
+	if (min === null && max === null) return null;
+	if (min !== null && min === max) return String(min);
+	return `${min ?? ''}-${max ?? ''}`;
 }
 
-function textToRange(s: string | null): Range {
-	if (!s) return [null, null];
-	const m = /^(\d*)-(\d*)$/.exec(s);
-	const n = (x: string) => (x === '' ? null : Number(x));
-	if (m) return [n(m[1] ?? ''), n(m[2] ?? '')];
-	if (/^\d+$/.test(s)) return [Number(s), Number(s)];
+function textToRange(text: string | null): Range {
+	if (!text) return [null, null];
+	const match = /^(\d*)-(\d*)$/.exec(text);
+	const bound = (digits: string) => (digits === '' ? null : Number(digits));
+	if (match) return [bound(match[1] ?? ''), bound(match[2] ?? '')];
+	if (/^\d+$/.test(text)) return [Number(text), Number(text)];
 	return [null, null];
 }
 
@@ -44,46 +44,48 @@ function textToRange(s: string | null): Range {
  * reads the part outside it.
  */
 export function hashParams(url: Pick<URL, 'hash' | 'search'>): URLSearchParams {
-	const k = url.hash.indexOf('?');
-	return new URLSearchParams(k >= 0 ? url.hash.slice(k + 1) : url.search);
+	const start = url.hash.indexOf('?');
+	return new URLSearchParams(start >= 0 ? url.hash.slice(start + 1) : url.search);
 }
 
-export function filterToParams(f: Filter): URLSearchParams {
-	const p = new URLSearchParams();
-	if (f.q.trim()) p.set('q', f.q.trim());
-	for (const [k, field] of Object.entries(LISTS)) {
-		const v = f[field] as string[];
-		if (v.length) p.set(k, v.join('.'));
+export function filterToParams(filter: Filter): URLSearchParams {
+	const params = new URLSearchParams();
+	if (filter.q.trim()) params.set('q', filter.q.trim());
+	for (const [key, field] of Object.entries(LISTS)) {
+		const values = filter[field] as string[];
+		if (values.length) params.set(key, values.join('.'));
 	}
-	for (const [k, field] of Object.entries(NUMBERS)) {
-		const v = f[field];
-		if (v.length) p.set(k, v.join('.'));
+	for (const [key, field] of Object.entries(NUMBERS)) {
+		const values = filter[field];
+		if (values.length) params.set(key, values.join('.'));
 	}
-	for (const [k, field] of Object.entries(RANGES)) {
-		const v = rangeToText(f[field]);
-		if (v) p.set(k, v);
+	for (const [key, field] of Object.entries(RANGES)) {
+		const text = rangeToText(filter[field]);
+		if (text) params.set(key, text);
 	}
-	if (f.sort !== 'game') p.set('o', f.sort);
-	return p;
+	if (filter.sort !== 'game') params.set('o', filter.sort);
+	return params;
 }
 
-export function paramsToFilter(p: Pick<URLSearchParams, 'get'>): Filter {
-	const f = emptyFilter();
-	f.q = p.get('q') ?? '';
-	const list = (k: string) => (p.get(k) ?? '').split('.').filter(Boolean);
-	f.types = list('t').filter((x): x is CardType => ['M', 'S', 'T'].includes(x));
-	f.attributes = list('at') as Attribute[];
-	f.races = list('ra');
-	f.traits = list('tr').filter((x): x is Trait => (TRAITS as readonly string[]).includes(x));
-	f.icons = list('ic') as Icon[];
-	f.rarities = list('rr') as Rarity[];
-	for (const [k, field] of Object.entries(NUMBERS)) {
-		f[field] = list(k)
+export function paramsToFilter(params: Pick<URLSearchParams, 'get'>): Filter {
+	const filter = emptyFilter();
+	filter.q = params.get('q') ?? '';
+	const list = (key: string) => (params.get(key) ?? '').split('.').filter(Boolean);
+	filter.types = list('t').filter((type): type is CardType => ['M', 'S', 'T'].includes(type));
+	filter.attributes = list('at') as Attribute[];
+	filter.races = list('ra');
+	filter.traits = list('tr').filter((trait): trait is Trait =>
+		(TRAITS as readonly string[]).includes(trait)
+	);
+	filter.icons = list('ic') as Icon[];
+	filter.rarities = list('rr') as Rarity[];
+	for (const [key, field] of Object.entries(NUMBERS)) {
+		filter[field] = list(key)
 			.map(Number)
-			.filter((n) => Number.isInteger(n));
+			.filter((id) => Number.isInteger(id));
 	}
-	for (const [k, field] of Object.entries(RANGES)) f[field] = textToRange(p.get(k));
-	const o = p.get('o');
-	if (o && (SORTS as readonly string[]).includes(o)) f.sort = o as Sort;
-	return f;
+	for (const [key, field] of Object.entries(RANGES)) filter[field] = textToRange(params.get(key));
+	const sort = params.get('o');
+	if (sort && (SORTS as readonly string[]).includes(sort)) filter.sort = sort as Sort;
+	return filter;
 }

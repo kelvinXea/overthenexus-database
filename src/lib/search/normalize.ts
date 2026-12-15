@@ -2,8 +2,8 @@
  * Comparable text: NFKC (Japanese full-width letters and digits become ASCII), lower case, no accents
  * or diaereses. Quotes and punctuation become spaces.
  */
-export function normalize(s: string | null | undefined): string {
-	return (s ?? '')
+export function normalize(text: string | null | undefined): string {
+	return (text ?? '')
 		.normalize('NFKC')
 		.toLowerCase()
 		.normalize('NFD')
@@ -14,13 +14,13 @@ export function normalize(s: string | null | undefined): string {
 }
 
 /** Splits the query into words, keeping "quoted phrases" together. */
-export function queryWords(q: string): string[] {
+export function queryWords(query: string): string[] {
 	const out: string[] = [];
-	const re = /"([^"]+)"|(\S+)/g;
-	let m: RegExpExecArray | null;
-	while ((m = re.exec(q)) !== null) {
-		const w = normalize(m[1] ?? m[2]);
-		if (w) out.push(w);
+	const pattern = /"([^"]+)"|(\S+)/g;
+	let match: RegExpExecArray | null;
+	while ((match = pattern.exec(query)) !== null) {
+		const word = normalize(match[1] ?? match[2]);
+		if (word) out.push(word);
 	}
 	return out;
 }

@@ -24,5 +24,7 @@ export function catalogOptions(
 		const name = localName(entry, lang);
 		if (name) options.push({ key, name });
 	}
-	return alphabetical ? options.sort((a, b) => a.name.localeCompare(b.name, lang)) : options;
+	return alphabetical
+		? options.sort((first, second) => first.name.localeCompare(second.name, lang))
+		: options;
 }

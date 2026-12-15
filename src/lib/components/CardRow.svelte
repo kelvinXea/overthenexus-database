@@ -4,12 +4,12 @@
 	import { isSpeedSpell } from '#lib/rules/mode.ts';
 	import { ATTRIBUTES, CARD_TYPES, ICONS, uiLang } from '#lib/ui/strings.ts';
 	import { localName } from '#lib/ui/catalog.ts';
-	import { frameColor } from '#lib/ui/frame.ts';
+	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
 	import CardArt from './CardArt.svelte';
 
 	let { card }: { card: Card } = $props();
 
-	const ul = $derived(uiLang(prefs.lang));
+	const uiLanguage = $derived(uiLang(prefs.lang));
 	const name = $derived(data.game?.names[prefs.lang][card.i] ?? '');
 	const race = $derived(
 		card.ra ? (localName(data.game?.catalogs.races[card.ra], prefs.lang) ?? card.ra) : ''
@@ -17,14 +17,17 @@
 	const summary = $derived(
 		card.t === 'M'
 			? [
-					card.at ? ATTRIBUTES[ul][card.at] : '',
+					card.at ? ATTRIBUTES[uiLanguage][card.at] : '',
 					race,
+					monsterClass(card, uiLanguage),
 					card.lv ? `★${card.lv}` : '',
 					`${card.atk ?? '?'}/${card.def ?? '?'}`
 				]
 					.filter(Boolean)
 					.join(' · ')
-			: [CARD_TYPES[ul][card.t], card.ic ? ICONS[ul][card.ic] : ''].filter(Boolean).join(' · ')
+			: [CARD_TYPES[uiLanguage][card.t], card.ic ? ICONS[uiLanguage][card.ic] : '']
+					.filter(Boolean)
+					.join(' · ')
 	);
 </script>
 

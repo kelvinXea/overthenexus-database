@@ -4,7 +4,7 @@
 	import { LANG_NAMES, UI, uiLang } from '#lib/ui/strings.ts';
 	import ModeSwitch from './ModeSwitch.svelte';
 
-	const t = $derived(UI[uiLang(prefs.lang)]);
+	const ui = $derived(UI[uiLang(prefs.lang)]);
 </script>
 
 <header
@@ -15,13 +15,13 @@
 			href="#/"
 			class="mr-auto min-w-0 truncate text-base font-bold tracking-tight text-gold sm:text-lg"
 		>
-			<span class="hidden sm:inline">{t.title}</span>
-			<span class="sm:hidden">{t.shortTitle}</span>
+			<span class="hidden sm:inline">{ui.title}</span>
+			<span class="sm:hidden">{ui.shortTitle}</span>
 		</a>
 		<ModeSwitch />
 		<!-- On phones the select is invisible over a short language code. -->
-		<label class="relative shrink-0 text-sm" title={t.cardLang}>
-			<span class="sr-only">{t.cardLang}</span>
+		<label class="relative shrink-0 text-sm" title={ui.cardLang}>
+			<span class="sr-only">{ui.cardLang}</span>
 			<span
 				class="flex field min-h-9 items-center gap-1 px-2.5 font-semibold uppercase sm:hidden"
 				aria-hidden="true"
@@ -32,8 +32,8 @@
 				class="absolute inset-0 field min-h-9 py-1 text-sm opacity-0 sm:static sm:opacity-100"
 				bind:value={prefs.lang}
 			>
-				{#each LANGS as l (l)}
-					<option value={l}>{LANG_NAMES[l]}</option>
+				{#each LANGS as lang (lang)}
+					<option value={lang}>{LANG_NAMES[lang]}</option>
 				{/each}
 			</select>
 		</label>

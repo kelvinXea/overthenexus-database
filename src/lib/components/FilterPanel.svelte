@@ -17,8 +17,8 @@
 
 	let { filter = $bindable() }: { filter: Filter } = $props();
 
-	const ul = $derived(uiLang(prefs.lang));
-	const t = $derived(UI[ul]);
+	const uiLanguage = $derived(uiLang(prefs.lang));
+	const ui = $derived(UI[uiLanguage]);
 	const catalogs = $derived(data.game?.catalogs);
 
 	const CARD_TYPE_LIST: CardType[] = ['M', 'S', 'T'];
@@ -34,8 +34,8 @@
 	];
 	const RARITY_LIST: Rarity[] = ['Common', 'Rare', 'Super Rare', 'Ultra Rare'];
 
-	function toggle<T>(list: T[], v: T): T[] {
-		return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+	function toggle<T>(list: T[], item: T): T[] {
+		return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 	}
 
 	type NumericOption = { key: number; name: string };
@@ -47,36 +47,39 @@
 	const characteristics = $derived(numeric(catalogOptions(catalogs?.characteristics, prefs.lang)));
 	const packs = $derived(
 		(data.game?.packs ?? [])
-			.filter((p) => p.kind !== 'unknown')
-			.map((p) => ({ key: p.pack, name: localName(p.name, prefs.lang) ?? `#${p.pack}` }))
+			.filter((pack) => pack.kind !== 'unknown')
+			.map((pack) => ({
+				key: pack.pack,
+				name: localName(pack.name, prefs.lang) ?? `#${pack.pack}`
+			}))
 	);
 
-	function parseNumber(v: string): number | null {
-		const n = parseInt(v, 10);
-		return Number.isFinite(n) ? n : null;
+	function parseNumber(text: string): number | null {
+		const number = parseInt(text, 10);
+		return Number.isFinite(number) ? number : null;
 	}
-	function setRange(field: 'level' | 'atk' | 'def', side: 0 | 1, v: string) {
-		const r: Range = [...filter[field]];
-		r[side] = parseNumber(v);
-		filter[field] = r;
+	function setRange(field: 'level' | 'atk' | 'def', side: 0 | 1, text: string) {
+		const range: Range = [...filter[field]];
+		range[side] = parseNumber(text);
+		filter[field] = range;
 	}
 	const ranges = $derived([
-		{ field: 'level' as const, label: t.level, step: 1, max: 12 },
-		{ field: 'atk' as const, label: t.atk, step: 100, max: 5000 },
-		{ field: 'def' as const, label: t.def, step: 100, max: 5000 }
+		{ field: 'level' as const, label: ui.level, step: 1, max: 12 },
+		{ field: 'atk' as const, label: ui.atk, step: 100, max: 5000 },
+		{ field: 'def' as const, label: ui.def, step: 100, max: 5000 }
 	]);
 
 	type ListField = 'archetypes' | 'characteristics' | 'packs';
-	function addFromSelect(field: ListField, e: Event) {
-		const s = e.currentTarget as HTMLSelectElement;
-		const v = Number(s.value);
-		if (s.value && !filter[field].includes(v)) filter[field] = [...filter[field], v];
-		s.value = '';
+	function addFromSelect(field: ListField, event: Event) {
+		const select = event.currentTarget as HTMLSelectElement;
+		const id = Number(select.value);
+		if (select.value && !filter[field].includes(id)) filter[field] = [...filter[field], id];
+		select.value = '';
 	}
 	const selectGroups = $derived([
-		{ field: 'archetypes' as const, label: t.archetypes, options: archetypes },
-		{ field: 'characteristics' as const, label: t.characteristics, options: characteristics },
-		{ field: 'packs' as const, label: t.packs, options: packs }
+		{ field: 'archetypes' as const, label: ui.archetypes, options: archetypes },
+		{ field: 'characteristics' as const, label: ui.characteristics, options: characteristics },
+		{ field: 'packs' as const, label: ui.packs, options: packs }
 	]);
 </script>
 
@@ -88,14 +91,14 @@
 {/snippet}
 
 {#snippet chosen(field: ListField, options: NumericOption[])}
-	{#each filter[field] as v (v)}
+	{#each filter[field] as id (id)}
 		<button
 			type="button"
 			class="chip"
 			aria-pressed="true"
-			onclick={() => (filter[field] = filter[field].filter((x) => x !== v))}
+			onclick={() => (filter[field] = filter[field].filter((other) => other !== id))}
 		>
-			{options.find((o) => o.key === v)?.name ?? v}
+			{options.find((option) => option.key === id)?.name ?? id}
 			<span aria-hidden="true">×</span>
 		</button>
 	{/each}
@@ -103,64 +106,64 @@
 
 <div class="space-y-5">
 	{#snippet cardTypes()}
-		{#each CARD_TYPE_LIST as x (x)}
+		{#each CARD_TYPE_LIST as cardType (cardType)}
 			<button
 				type="button"
 				class="chip"
-				aria-pressed={filter.types.includes(x)}
-				onclick={() => (filter.types = toggle(filter.types, x))}
+				aria-pressed={filter.types.includes(cardType)}
+				onclick={() => (filter.types = toggle(filter.types, cardType))}
 			>
-				{CARD_TYPES[ul][x]}
+				{CARD_TYPES[uiLanguage][cardType]}
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(t.cardType, cardTypes)}
+	{@render group(ui.cardType, cardTypes)}
 
 	{#snippet attributes()}
-		{#each ATTRIBUTE_LIST as x (x)}
+		{#each ATTRIBUTE_LIST as attribute (attribute)}
 			<button
 				type="button"
 				class="chip"
-				aria-pressed={filter.attributes.includes(x)}
-				onclick={() => (filter.attributes = toggle(filter.attributes, x))}
+				aria-pressed={filter.attributes.includes(attribute)}
+				onclick={() => (filter.attributes = toggle(filter.attributes, attribute))}
 			>
-				{ATTRIBUTES[ul][x]}
+				{ATTRIBUTES[uiLanguage][attribute]}
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(t.attribute, attributes)}
+	{@render group(ui.attribute, attributes)}
 
 	{#snippet traits()}
-		{#each TRAITS as x (x)}
+		{#each TRAITS as trait (trait)}
 			<button
 				type="button"
 				class="chip"
-				aria-pressed={filter.traits.includes(x)}
-				onclick={() => (filter.traits = toggle(filter.traits, x))}
+				aria-pressed={filter.traits.includes(trait)}
+				onclick={() => (filter.traits = toggle(filter.traits, trait))}
 			>
-				{TRAIT_NAMES[ul][x]}
+				{TRAIT_NAMES[uiLanguage][trait]}
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(t.traits, traits)}
+	{@render group(ui.traits, traits)}
 
 	<div class="grid gap-3">
-		{#each ranges as r (r.field)}
+		{#each ranges as range (range.field)}
 			<fieldset class="grid grid-cols-[5.5rem_1fr_1fr] items-center gap-2">
-				<legend class="sr-only">{r.label}</legend>
-				<span class="text-sm font-semibold text-muted">{r.label}</span>
+				<legend class="sr-only">{range.label}</legend>
+				<span class="text-sm font-semibold text-muted">{range.label}</span>
 				<input
 					class="field w-full"
 					type="number"
 					inputmode="numeric"
 					min="0"
-					max={r.max}
-					step={r.step}
-					placeholder={t.min}
-					aria-label="{r.label} {t.min}"
-					value={filter[r.field][0] ?? ''}
-					oninput={(e) => {
-						setRange(r.field, 0, e.currentTarget.value);
+					max={range.max}
+					step={range.step}
+					placeholder={ui.min}
+					aria-label="{range.label} {ui.min}"
+					value={filter[range.field][0] ?? ''}
+					oninput={(event) => {
+						setRange(range.field, 0, event.currentTarget.value);
 					}}
 				/>
 				<input
@@ -168,13 +171,13 @@
 					type="number"
 					inputmode="numeric"
 					min="0"
-					max={r.max}
-					step={r.step}
-					placeholder={t.max}
-					aria-label="{r.label} {t.max}"
-					value={filter[r.field][1] ?? ''}
-					oninput={(e) => {
-						setRange(r.field, 1, e.currentTarget.value);
+					max={range.max}
+					step={range.step}
+					placeholder={ui.max}
+					aria-label="{range.label} {ui.max}"
+					value={filter[range.field][1] ?? ''}
+					oninput={(event) => {
+						setRange(range.field, 1, event.currentTarget.value);
 					}}
 				/>
 			</fieldset>
@@ -182,87 +185,89 @@
 	</div>
 
 	{#snippet raceChips()}
-		{#each races as x (x.key)}
+		{#each races as option (option.key)}
 			<button
 				type="button"
 				class="chip"
-				aria-pressed={filter.races.includes(x.key)}
-				onclick={() => (filter.races = toggle(filter.races, x.key))}
+				aria-pressed={filter.races.includes(option.key)}
+				onclick={() => (filter.races = toggle(filter.races, option.key))}
 			>
-				{x.name}
+				{option.name}
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(t.race, raceChips)}
+	{@render group(ui.race, raceChips)}
 
 	{#snippet effectChips()}
-		{#each effects as x (x.key)}
+		{#each effects as option (option.key)}
 			<button
 				type="button"
 				class="chip"
-				aria-pressed={filter.effects.includes(x.key)}
-				onclick={() => (filter.effects = toggle(filter.effects, x.key))}
+				aria-pressed={filter.effects.includes(option.key)}
+				onclick={() => (filter.effects = toggle(filter.effects, option.key))}
 			>
-				{x.name}
+				{option.name}
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(t.effects, effectChips)}
+	{@render group(ui.effects, effectChips)}
 
 	{#snippet icons()}
-		{#each ICON_LIST as x (x)}
+		{#each ICON_LIST as icon (icon)}
 			<button
 				type="button"
 				class="chip"
-				aria-pressed={filter.icons.includes(x)}
-				onclick={() => (filter.icons = toggle(filter.icons, x))}
+				aria-pressed={filter.icons.includes(icon)}
+				onclick={() => (filter.icons = toggle(filter.icons, icon))}
 			>
-				{ICONS[ul][x]}
+				{ICONS[uiLanguage][icon]}
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(t.icon, icons)}
+	{@render group(ui.icon, icons)}
 
 	{#snippet rarities()}
-		{#each RARITY_LIST as x (x)}
+		{#each RARITY_LIST as rarity (rarity)}
 			<button
 				type="button"
 				class="chip"
-				aria-pressed={filter.rarities.includes(x)}
-				onclick={() => (filter.rarities = toggle(filter.rarities, x))}
+				aria-pressed={filter.rarities.includes(rarity)}
+				onclick={() => (filter.rarities = toggle(filter.rarities, rarity))}
 			>
-				{RARITIES[ul][x]}
+				{RARITIES[uiLanguage][rarity]}
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(t.rarity, rarities)}
+	{@render group(ui.rarity, rarities)}
 
-	{#each selectGroups as g (g.field)}
+	{#each selectGroups as selectGroup (selectGroup.field)}
 		<fieldset class="space-y-2">
 			<legend class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
-				{g.label}
+				{selectGroup.label}
 			</legend>
 			<select
 				class="field w-full"
-				aria-label={g.label}
-				onchange={(e) => {
-					addFromSelect(g.field, e);
+				aria-label={selectGroup.label}
+				onchange={(event) => {
+					addFromSelect(selectGroup.field, event);
 				}}
 			>
 				<option value="">—</option>
-				{#each g.options as x (x.key)}
-					<option value={x.key}>{x.name}</option>
+				{#each selectGroup.options as option (option.key)}
+					<option value={option.key}>{option.name}</option>
 				{/each}
 			</select>
-			<div class="flex flex-wrap gap-1.5">{@render chosen(g.field, g.options)}</div>
+			<div class="flex flex-wrap gap-1.5">
+				{@render chosen(selectGroup.field, selectGroup.options)}
+			</div>
 		</fieldset>
 	{/each}
 
 	<label class="grid gap-2">
-		<span class="text-xs font-semibold tracking-wide text-muted uppercase">{t.sort}</span>
+		<span class="text-xs font-semibold tracking-wide text-muted uppercase">{ui.sort}</span>
 		<select class="field" bind:value={filter.sort}>
-			{#each SORTS as o (o)}
-				<option value={o}>{SORT_NAMES[ul][o]}</option>
+			{#each SORTS as sort (sort)}
+				<option value={sort}>{SORT_NAMES[uiLanguage][sort]}</option>
 			{/each}
 		</select>
 	</label>

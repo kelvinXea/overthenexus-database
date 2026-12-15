@@ -73,11 +73,11 @@ export interface TextIndex {
 	texts: string[];
 }
 
-export function hasTrait(c: Card, trait: Trait): boolean {
-	const mk = c.mk ?? '';
+export function hasTrait(card: Card, trait: Trait): boolean {
+	const mk = card.mk ?? '';
 	switch (trait) {
 		case 'normal':
-			return c.fr === 'Normal' || c.fr === 'Tuner';
+			return card.fr === 'Normal' || card.fr === 'Tuner';
 		case 'effect':
 			return mk.includes('e');
 		case 'tuner':
@@ -87,93 +87,116 @@ export function hasTrait(c: Card, trait: Trait): boolean {
 		case 'fusion':
 			return mk.includes('f');
 		case 'ritual':
-			return mk.includes('r') && c.t === 'M';
+			return mk.includes('r') && card.t === 'M';
 		case 'toon':
-			return c.fr === 'Toon';
+			return card.fr === 'Toon';
 		case 'spirit':
-			return c.fr === 'Spirit';
+			return card.fr === 'Spirit';
 		case 'union':
-			return c.fr === 'Union';
+			return card.fr === 'Union';
 		case 'gemini':
-			return c.fr === 'Gemini';
+			return card.fr === 'Gemini';
 		case 'flip':
-			return c.gb?.includes(22) ?? false;
+			return card.gb?.includes(22) ?? false;
 		case 'token':
 			return mk.includes('k');
 	}
 }
 
 /** A '?' stat has no number, so like a missing one it fails any active range. */
-function inRange(v: Stat | undefined, [min, max]: Range): boolean {
+function inRange(stat: Stat | undefined, [min, max]: Range): boolean {
 	if (min === null && max === null) return true;
-	if (v === undefined || v === '?') return false;
-	return (min === null || v >= min) && (max === null || v <= max);
+	if (stat === undefined || stat === '?') return false;
+	return (min === null || stat >= min) && (max === null || stat <= max);
 }
 
 const CJK = /[぀-ヿ㐀-鿿가-힯]/;
 
-export function textMatcher(q: string, index: TextIndex | null): (c: Card) => boolean {
-	const words = queryWords(q);
+export function textMatcher(query: string, index: TextIndex | null): (card: Card) => boolean {
+	const words = queryWords(query);
 	if (words.length === 0 || !index) return () => true;
-	const names = (i: number) => index.names[i] ?? '';
-	const texts = (i: number) => index.texts[i] ?? '';
-	const tests = words.map((w) => {
-		const concept = conceptOf(w);
+	const names = (row: number) => index.names[row] ?? '';
+	const texts = (row: number) => index.texts[row] ?? '';
+	const tests = words.map((word) => {
+		const concept = conceptOf(word);
 		if (concept) {
-			return (i: number) => concept.pattern.test(texts(i)) || concept.pattern.test(names(i));
+			return (row: number) => concept.pattern.test(texts(row)) || concept.pattern.test(names(row));
 		}
 		// Latin words match at word start; Japanese and Korean have no spaces, so anywhere.
-		const needle = CJK.test(w) ? w : ' ' + w;
-		return (i: number) => names(i).includes(needle) || texts(i).includes(needle);
+		const needle = CJK.test(word) ? word : ' ' + word;
+		return (row: number) => names(row).includes(needle) || texts(row).includes(needle);
 	});
-	return (c) => tests.every((test) => test(c.i));
+	return (card) => tests.every((test) => test(card.i));
 }
 
-export function applyFilter(cards: Card[], f: Filter, mode: Mode, index: TextIndex | null): Card[] {
-	const text = textMatcher(f.q, index);
-	const types = new Set(f.types);
-	const attributes = new Set(f.attributes);
-	const races = new Set(f.races);
-	const icons = new Set(f.icons);
-	const rarities = new Set(f.rarities);
-	const packs = new Set(f.packs);
-	const archetypes = new Set(f.archetypes);
-	const characteristics = new Set(f.characteristics);
-	return cards.filter((c) => {
-		if (!allowedInMode(c, mode)) return false;
-		if (types.size && !types.has(c.t)) return false;
-		if (attributes.size && !(c.at && attributes.has(c.at))) return false;
-		if (races.size && !(c.ra && races.has(c.ra))) return false;
-		if (icons.size && !(c.ic && icons.has(c.ic))) return false;
-		if (rarities.size && !(c.rr && rarities.has(c.rr))) return false;
-		for (const t of f.traits) if (!hasTrait(c, t)) return false;
-		if (!inRange(c.lv, f.level) || !inRange(c.atk, f.atk) || !inRange(c.def, f.def)) return false;
-		for (const e of f.effects) if (!c.gb?.includes(e)) return false;
-		if (archetypes.size && !c.ar?.some((a) => archetypes.has(a))) return false;
-		if (characteristics.size && !c.ch?.some((a) => characteristics.has(a))) return false;
-		if (packs.size && !(c.pk?.some((p) => packs.has(p)) || c.sd?.some(([p]) => packs.has(p))))
+export function applyFilter(
+	cards: Card[],
+	filter: Filter,
+	mode: Mode,
+	index: TextIndex | null
+): Card[] {
+	const text = textMatcher(filter.q, index);
+	const types = new Set(filter.types);
+	const attributes = new Set(filter.attributes);
+	const races = new Set(filter.races);
+	const icons = new Set(filter.icons);
+	const rarities = new Set(filter.rarities);
+	const packs = new Set(filter.packs);
+	const archetypes = new Set(filter.archetypes);
+	const characteristics = new Set(filter.characteristics);
+	return cards.filter((card) => {
+		if (!allowedInMode(card, mode)) return false;
+		if (types.size && !types.has(card.t)) return false;
+		if (attributes.size && !(card.at && attributes.has(card.at))) return false;
+		if (races.size && !(card.ra && races.has(card.ra))) return false;
+		if (icons.size && !(card.ic && icons.has(card.ic))) return false;
+		if (rarities.size && !(card.rr && rarities.has(card.rr))) return false;
+		for (const trait of filter.traits) if (!hasTrait(card, trait)) return false;
+		if (
+			!inRange(card.lv, filter.level) ||
+			!inRange(card.atk, filter.atk) ||
+			!inRange(card.def, filter.def)
+		)
 			return false;
-		return text(c);
+		for (const effect of filter.effects) if (!card.gb?.includes(effect)) return false;
+		if (archetypes.size && !card.ar?.some((id) => archetypes.has(id))) return false;
+		if (characteristics.size && !card.ch?.some((id) => characteristics.has(id))) return false;
+		if (
+			packs.size &&
+			!(card.pk?.some((pack) => packs.has(pack)) || card.sd?.some(([pack]) => packs.has(pack)))
+		)
+			return false;
+		return text(card);
 	});
 }
 
 /** Returns a sorted copy. "game" is the game's alphabetical order in the card language. */
 export function sortCards(cards: Card[], sort: Sort, gameRank: Map<number, number>): Card[] {
-	const v = [...cards];
+	const sorted = [...cards];
 	// '?' and missing values go last; a '?' left in the subtraction would give NaN and an unstable sort.
-	const num = (x: Stat | undefined) => (typeof x === 'number' ? x : -1);
+	const rank = (stat: Stat | undefined) => (typeof stat === 'number' ? stat : -1);
 	switch (sort) {
 		case 'game':
-			return v.sort((a, b) => (gameRank.get(a.id) ?? 1e9) - (gameRank.get(b.id) ?? 1e9));
+			return sorted.sort(
+				(first, second) => (gameRank.get(first.id) ?? 1e9) - (gameRank.get(second.id) ?? 1e9)
+			);
 		case 'id':
-			return v.sort((a, b) => a.id - b.id);
+			return sorted.sort((first, second) => first.id - second.id);
 		case 'atk':
-			return v.sort((a, b) => num(b.atk) - num(a.atk) || a.id - b.id);
+			return sorted.sort(
+				(first, second) => rank(second.atk) - rank(first.atk) || first.id - second.id
+			);
 		case 'def':
-			return v.sort((a, b) => num(b.def) - num(a.def) || a.id - b.id);
+			return sorted.sort(
+				(first, second) => rank(second.def) - rank(first.def) || first.id - second.id
+			);
 		case 'level':
-			return v.sort((a, b) => num(b.lv) - num(a.lv) || a.id - b.id);
+			return sorted.sort(
+				(first, second) => rank(second.lv) - rank(first.lv) || first.id - second.id
+			);
 		case 'score':
-			return v.sort((a, b) => num(b.sc) - num(a.sc) || a.id - b.id);
+			return sorted.sort(
+				(first, second) => rank(second.sc) - rank(first.sc) || first.id - second.id
+			);
 	}
 }

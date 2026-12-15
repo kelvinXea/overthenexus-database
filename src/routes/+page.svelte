@@ -12,12 +12,12 @@
 	import { filterToParams, hashParams, paramsToFilter } from '#lib/search/url.ts';
 	import { UI, uiLang } from '#lib/ui/strings.ts';
 
-	const t = $derived(UI[uiLang(prefs.lang)]);
+	const ui = $derived(UI[uiLang(prefs.lang)]);
 
 	const initial = hashParams(page.url);
 	let filter = $state(paramsToFilter(initial));
-	const m = initial.get('m');
-	if (m === 'turbo' || m === 'normal') prefs.mode = m;
+	const mode = initial.get('m');
+	if (mode === 'turbo' || mode === 'normal') prefs.mode = mode;
 
 	let panelOpen = $state(false);
 
@@ -38,30 +38,31 @@
 	);
 
 	const activeCount = $derived.by(() => {
-		const f = filter;
 		const lists = [
-			f.types,
-			f.attributes,
-			f.races,
-			f.traits,
-			f.icons,
-			f.rarities,
-			f.effects,
-			f.archetypes,
-			f.characteristics,
-			f.packs
+			filter.types,
+			filter.attributes,
+			filter.races,
+			filter.traits,
+			filter.icons,
+			filter.rarities,
+			filter.effects,
+			filter.archetypes,
+			filter.characteristics,
+			filter.packs
 		];
-		const ranges = [f.level, f.atk, f.def].filter(([a, b]) => a !== null || b !== null);
-		return lists.reduce((s, l) => s + l.length, 0) + ranges.length;
+		const ranges = [filter.level, filter.atk, filter.def].filter(
+			([min, max]) => min !== null || max !== null
+		);
+		return lists.reduce((total, list) => total + list.length, 0) + ranges.length;
 	});
 
 	// Keep the address in sync with the filter, without filling the history. Not shallow: a shallow entry
 	// keeps the old page.url as its real URL, so Back from a card would restore the pre-filter state.
 	let timer: ReturnType<typeof setTimeout>;
 	$effect(() => {
-		const p = filterToParams(filter);
-		if (prefs.mode === 'turbo') p.set('m', 'turbo');
-		const target = resolve('/') + (p.size ? `?${p.toString()}` : '');
+		const params = filterToParams(filter);
+		if (prefs.mode === 'turbo') params.set('m', 'turbo');
+		const target = resolve('/') + (params.size ? `?${params.toString()}` : '');
 		clearTimeout(timer);
 		timer = setTimeout(() => {
 			// target comes from resolve('/'); the rule cannot follow the variable.
@@ -79,10 +80,10 @@
 	<aside class="hidden lg:block">
 		<div class="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto pr-2 pb-8">
 			<div class="mb-4 flex items-center justify-between">
-				<h2 class="font-semibold">{t.filters}</h2>
+				<h2 class="font-semibold">{ui.filters}</h2>
 				{#if activeCount}
 					<button type="button" class="text-sm text-gold hover:underline" onclick={clear}>
-						{t.clear}
+						{ui.clear}
 					</button>
 				{/if}
 			</div>
@@ -90,21 +91,21 @@
 		</div>
 	</aside>
 
-	<section aria-label={t.searchLabel}>
+	<section aria-label={ui.searchLabel}>
 		<div class="sticky top-[3.4rem] z-20 -mx-4 bg-background/95 px-4 pt-1 pb-3 backdrop-blur">
 			<div class="flex gap-2">
 				<input
 					type="search"
 					class="field min-w-0 flex-1"
-					placeholder={t.search}
-					aria-label={t.search}
+					placeholder={ui.search}
+					aria-label={ui.search}
 					autocomplete="off"
 					spellcheck="false"
 					bind:value={filter.q}
 				/>
 				<Dialog.Root bind:open={panelOpen}>
 					<Dialog.Trigger class="chip shrink-0 lg:hidden" aria-pressed={activeCount > 0}>
-						{t.filters}{activeCount ? ` · ${activeCount}` : ''}
+						{ui.filters}{activeCount ? ` · ${activeCount}` : ''}
 					</Dialog.Trigger>
 					<Dialog.Portal>
 						<Dialog.Overlay class="fixed inset-0 z-40 bg-black/60" />
@@ -112,14 +113,14 @@
 							class="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-2xl border-t border-border bg-background shadow-2xl"
 						>
 							<div class="flex items-center justify-between border-b border-border px-4 py-3">
-								<Dialog.Title class="font-semibold">{t.filters}</Dialog.Title>
+								<Dialog.Title class="font-semibold">{ui.filters}</Dialog.Title>
 								<button
 									type="button"
 									class="text-sm text-gold disabled:opacity-40"
 									disabled={!activeCount}
 									onclick={clear}
 								>
-									{t.clear}
+									{ui.clear}
 								</button>
 							</div>
 							<div class="overflow-y-auto px-4 py-4">
@@ -129,7 +130,7 @@
 								<Dialog.Close
 									class="min-h-11 w-full rounded-lg bg-gold font-semibold text-background"
 								>
-									{t.showResults(results.length)}
+									{ui.showResults(results.length)}
 								</Dialog.Close>
 							</div>
 						</Dialog.Content>
@@ -137,19 +138,19 @@
 				</Dialog.Root>
 			</div>
 			<p class="mt-2 text-sm text-muted" aria-live="polite">
-				{waitingForTexts ? t.loadingTexts : t.results(results.length)}
-				{#if prefs.mode === 'turbo'}<span class="text-turbo"> · {t.modeTurbo}</span>{/if}
+				{waitingForTexts ? ui.loadingTexts : ui.results(results.length)}
+				{#if prefs.mode === 'turbo'}<span class="text-turbo"> · {ui.modeTurbo}</span>{/if}
 			</p>
 		</div>
 
 		{#if results.length}
 			<VirtualList items={results} rowHeight={64}>
-				{#snippet row(c)}
-					<CardRow card={c} />
+				{#snippet row(card)}
+					<CardRow {card} />
 				{/snippet}
 			</VirtualList>
 		{:else if !waitingForTexts}
-			<p class="py-16 text-center text-muted">{t.noResults}</p>
+			<p class="py-16 text-center text-muted">{ui.noResults}</p>
 		{/if}
 	</section>
 </div>
