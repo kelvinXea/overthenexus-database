@@ -2,6 +2,14 @@
 	import { Tooltip } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import { staticUrl } from '#lib/data/static.ts';
+	import {
+		CARD_TYPE_ICONS,
+		PROPERTY_ICONS,
+		TRAIT_ICONS,
+		attributeIcon,
+		effectIcon,
+		raceIcon
+	} from '#lib/ui/icons.ts';
 	import { data, prefs } from '#lib/data/store.svelte.ts';
 	import type { Attribute, CardType, Icon, Rarity } from '#lib/data/types.ts';
 	import { SORTS, TRAITS, type Filter, type Range } from '#lib/search/filters.ts';
@@ -35,8 +43,6 @@
 		'Counter'
 	];
 	const RARITY_LIST: Rarity[] = ['Common', 'Rare', 'Super Rare', 'Ultra Rare'];
-
-	const slug = (name: string) => name.toLowerCase().replaceAll(' ', '-');
 
 	function toggle<T>(list: T[], item: T): T[] {
 		return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
@@ -138,14 +144,12 @@
 	<div class="space-y-5">
 		{#snippet cardTypes()}
 			{#each CARD_TYPE_LIST as cardType (cardType)}
-				<button
-					type="button"
-					class="chip"
-					aria-pressed={filter.types.includes(cardType)}
-					onclick={() => (filter.types = toggle(filter.types, cardType))}
-				>
-					{CARD_TYPES[uiLanguage][cardType]}
-				</button>
+				{@render iconToggle(
+					CARD_TYPES[uiLanguage][cardType],
+					CARD_TYPE_ICONS[cardType],
+					filter.types.includes(cardType),
+					() => (filter.types = toggle(filter.types, cardType))
+				)}
 			{/each}
 		{/snippet}
 		{@render group(ui.cardType, cardTypes)}
@@ -154,7 +158,7 @@
 			{#each ATTRIBUTE_LIST as attribute (attribute)}
 				{@render iconToggle(
 					ATTRIBUTES[uiLanguage][attribute],
-					`attributes/${slug(attribute)}`,
+					attributeIcon(attribute),
 					filter.attributes.includes(attribute),
 					() => (filter.attributes = toggle(filter.attributes, attribute))
 				)}
@@ -164,14 +168,12 @@
 
 		{#snippet traits()}
 			{#each TRAITS as trait (trait)}
-				<button
-					type="button"
-					class="chip"
-					aria-pressed={filter.traits.includes(trait)}
-					onclick={() => (filter.traits = toggle(filter.traits, trait))}
-				>
-					{TRAIT_NAMES[uiLanguage][trait]}
-				</button>
+				{@render iconToggle(
+					TRAIT_NAMES[uiLanguage][trait],
+					TRAIT_ICONS[trait],
+					filter.traits.includes(trait),
+					() => (filter.traits = toggle(filter.traits, trait))
+				)}
 			{/each}
 		{/snippet}
 		{@render group(ui.monsterClass, traits)}
@@ -217,7 +219,7 @@
 			{#each races as option (option.key)}
 				{@render iconToggle(
 					option.name,
-					`races/${slug(option.key)}`,
+					raceIcon(option.key),
 					filter.races.includes(option.key),
 					() => (filter.races = toggle(filter.races, option.key))
 				)}
@@ -227,14 +229,12 @@
 
 		{#snippet effectChips()}
 			{#each effects as option (option.key)}
-				<button
-					type="button"
-					class="chip"
-					aria-pressed={filter.effects.includes(option.key)}
-					onclick={() => (filter.effects = toggle(filter.effects, option.key))}
-				>
-					{option.name}
-				</button>
+				{@render iconToggle(
+					option.name,
+					effectIcon(option.key),
+					filter.effects.includes(option.key),
+					() => (filter.effects = toggle(filter.effects, option.key))
+				)}
 			{/each}
 		{/snippet}
 		{@render group(ui.effects, effectChips)}
@@ -243,7 +243,7 @@
 			{#each ICON_LIST as icon (icon)}
 				{@render iconToggle(
 					ICONS[uiLanguage][icon],
-					icon === 'Normal' ? null : `properties/${slug(icon)}`,
+					PROPERTY_ICONS[icon],
 					filter.icons.includes(icon),
 					() => (filter.icons = toggle(filter.icons, icon))
 				)}

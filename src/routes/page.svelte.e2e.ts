@@ -34,7 +34,7 @@ test('back from a card restores the search typed before opening it', async ({ pa
 
 test('back from a card restores a type filter chosen in the panel', async ({ page }) => {
 	await page.goto('/');
-	const monsters = page.locator('aside button[aria-pressed]', { hasText: /^(monstruo|monster)$/i });
+	const monsters = page.locator('aside').getByRole('button', { name: /^(monstruo|monster)$/i });
 	await monsters.click();
 	await expect.poll(() => page.url()).toContain('t=M');
 	await page.locator('a[href^="#/card/"]').first().click();
