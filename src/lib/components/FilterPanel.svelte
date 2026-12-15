@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Tooltip } from 'bits-ui';
+	import IconToggle from './IconToggle.svelte';
 	import type { Snippet } from 'svelte';
-	import { staticUrl } from '#lib/data/static.ts';
 	import {
 		CARD_TYPE_ICONS,
 		PROPERTY_ICONS,
@@ -101,29 +101,7 @@
 {/snippet}
 
 {#snippet iconToggle(name: string, icon: string | null, pressed: boolean, onclick: () => void)}
-	<Tooltip.Root>
-		<Tooltip.Trigger
-			type="button"
-			class="icon-button"
-			aria-label={name}
-			aria-pressed={pressed}
-			{onclick}
-		>
-			{#if icon}
-				<img src={staticUrl(`icons/${icon}.svg`)} alt="" width="32" height="32" class="pixelated" />
-			{:else}
-				<span class="px-2 text-xs">{name}</span>
-			{/if}
-		</Tooltip.Trigger>
-		<Tooltip.Portal>
-			<Tooltip.Content
-				sideOffset={6}
-				class="z-50 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text shadow-lg"
-			>
-				{name}
-			</Tooltip.Content>
-		</Tooltip.Portal>
-	</Tooltip.Root>
+	<IconToggle {name} {icon} {pressed} {onclick} />
 {/snippet}
 
 {#snippet chosen(field: ListField, options: NumericOption[])}
