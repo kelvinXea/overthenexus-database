@@ -7,10 +7,10 @@ import { queryWords } from './normalize.ts';
 export const TRAITS = [
 	'normal',
 	'effect',
-	'tuner',
 	'synchro',
 	'fusion',
 	'ritual',
+	'tuner',
 	'toon',
 	'spirit',
 	'union',
