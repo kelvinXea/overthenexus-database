@@ -39,18 +39,18 @@ export const PROPERTY_ICONS: Record<Icon, string> = {
 };
 
 /**
- * Icon per search_genre_bits key. Bits 35 and 36 are matched to tuner and synchro by the cards that carry them.
+ * Icon per search_genre_bits key. Bits 35 and 36 (tuner, synchro) are confirmed by the game code.
  * Absent keys have no icon in the game's editor.
  */
 export const EFFECT_ICONS: Record<number, string> = {
 	0: 'recover-life-points',
 	1: 'reduce-life-points',
 	2: 'increase-draw',
-	3: 'increase-decrease-atk-def',
+	3: 'special-summon',
 	4: 'cancel-out-effect',
 	5: 'search-deck',
 	6: 'recover-cards-from-graveyard',
-	7: 'special-summon',
+	7: 'increase-decrease-atk-def',
 	8: 'change-card-position',
 	9: 'change-control',
 	10: 'destroy-monster',
@@ -75,8 +75,11 @@ export const EFFECT_ICONS: Record<number, string> = {
 	30: 'token',
 	31: 'spell-counter',
 	32: 'gamble',
+	34: 'type',
 	35: 'tuner',
 	36: 'synchro',
+	37: 'graveyard-bound',
+	38: 'normal-monster',
 	39: 'light',
 	40: 'dark',
 	41: 'earth',

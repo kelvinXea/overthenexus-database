@@ -109,7 +109,7 @@ const EN: Dictionary = {
 	score: 'Deck analysis score',
 	whereToGet: 'Where to get it',
 	banlist: 'Forbidden & Limited lists',
-	related: "Related cards",
+	related: 'Related cards',
 	originalCard: 'Original card',
 	altArts: 'Alternate artworks',
 	otherAltArts: 'Other alternate artworks',
