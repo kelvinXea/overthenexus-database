@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { Tooltip } from 'bits-ui';
 	import type { Snippet } from 'svelte';
+	import { staticUrl } from '#lib/data/static.ts';
 	import { data, prefs } from '#lib/data/store.svelte.ts';
 	import type { Attribute, CardType, Icon, Rarity } from '#lib/data/types.ts';
 	import { SORTS, TRAITS, type Filter, type Range } from '#lib/search/filters.ts';
@@ -33,6 +35,8 @@
 		'Counter'
 	];
 	const RARITY_LIST: Rarity[] = ['Common', 'Rare', 'Super Rare', 'Ultra Rare'];
+
+	const raceIconName = (race: string) => race.toLowerCase().replaceAll(' ', '-');
 
 	function toggle<T>(list: T[], item: T): T[] {
 		return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
@@ -185,16 +189,35 @@
 	</div>
 
 	{#snippet raceChips()}
-		{#each races as option (option.key)}
-			<button
-				type="button"
-				class="chip"
-				aria-pressed={filter.races.includes(option.key)}
-				onclick={() => (filter.races = toggle(filter.races, option.key))}
-			>
-				{option.name}
-			</button>
-		{/each}
+		<Tooltip.Provider delayDuration={100} skipDelayDuration={0}>
+			{#each races as option (option.key)}
+				<Tooltip.Root>
+					<Tooltip.Trigger
+						type="button"
+						class="icon-button"
+						aria-label={option.name}
+						aria-pressed={filter.races.includes(option.key)}
+						onclick={() => (filter.races = toggle(filter.races, option.key))}
+					>
+						<img
+							src={staticUrl(`icons/races/${raceIconName(option.key)}.svg`)}
+							alt=""
+							width="32"
+							height="32"
+							class="pixelated"
+						/>
+					</Tooltip.Trigger>
+					<Tooltip.Portal>
+						<Tooltip.Content
+							sideOffset={6}
+							class="z-50 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text shadow-lg"
+						>
+							{option.name}
+						</Tooltip.Content>
+					</Tooltip.Portal>
+				</Tooltip.Root>
+			{/each}
+		</Tooltip.Provider>
 	{/snippet}
 	{@render group(ui.race, raceChips)}
 

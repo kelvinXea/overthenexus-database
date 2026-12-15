@@ -58,7 +58,7 @@ Without `static/data` the app does not load; data-dependent tests are skipped.
 | `npm test`          | Vitest (server project)                                                          |
 | `npm run test:e2e`  | Playwright/Chromium against a production build on :4173; needs data              |
 | `npm run build`     | Static build to `build/` with relative asset paths (`scripts/relative_paths.js`) |
-| `./package_data.sh` | Packs `static/{data,art,packs}` into `web-data.tar.gz`                           |
+| `./package_data.sh` | Packs `static/{data,art,packs,icons}` into `web-data.tar.gz`                     |
 
 The build warns `adapter_fallback_overwrites`. Expected: the fallback is `index.html`.
 

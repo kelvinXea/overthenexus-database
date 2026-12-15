@@ -48,3 +48,17 @@
 @utility field {
 	@apply min-h-10 rounded-lg border border-border bg-surface px-3 text-text placeholder:text-muted/70 focus:border-gold focus:outline-none;
 }
+
+@utility icon-button {
+	@apply inline-flex size-11 items-center justify-center rounded-lg border border-border bg-surface transition-colors hover:border-muted;
+	&[aria-pressed='true'] {
+		@apply border-gold bg-gold/15;
+	}
+	&[aria-pressed='false'] img {
+		@apply opacity-60;
+	}
+}
+
+@utility pixelated {
+	image-rendering: pixelated;
+}

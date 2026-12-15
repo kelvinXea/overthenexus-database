@@ -29,6 +29,7 @@ test-results
 /static/data/
 /static/art/
 /static/packs/
+/static/icons/
 web-data.tar.gz
 # Portable Node and Playwright browsers
 /.tools/
