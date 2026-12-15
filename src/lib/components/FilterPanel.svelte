@@ -145,7 +145,7 @@
 			</button>
 		{/each}
 	{/snippet}
-	{@render group(ui.traits, traits)}
+	{@render group(ui.monsterClass, traits)}
 
 	<div class="grid gap-3">
 		{#each ranges as range (range.field)}
