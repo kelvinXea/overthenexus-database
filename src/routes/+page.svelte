@@ -55,7 +55,8 @@
 		return lists.reduce((s, l) => s + l.length, 0) + ranges.length;
 	});
 
-	// Keep the address in sync with the filter, without filling the history.
+	// Keep the address in sync with the filter, without filling the history. Not shallow: a shallow entry
+	// keeps the old page.url as its real URL, so Back from a card would restore the pre-filter state.
 	let timer: ReturnType<typeof setTimeout>;
 	$effect(() => {
 		const p = filterToParams(filter);
@@ -65,7 +66,7 @@
 		timer = setTimeout(() => {
 			// target comes from resolve('/'); the rule cannot follow the variable.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			if (location.hash !== target) void goto(target, { replace: true, shallow: true });
+			if (location.hash !== target) void goto(target, { replace: true, reset: false });
 		}, 300);
 	});
 

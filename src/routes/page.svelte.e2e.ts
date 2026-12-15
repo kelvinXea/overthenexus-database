@@ -19,3 +19,28 @@ test('an original card links to its alternate artworks and back', async ({ page 
 	await page.locator('a[href="#/card/3808"]').click();
 	await expect(page.locator('a[href="#/card/4041"]')).toBeVisible();
 });
+
+test('back from a card restores the search typed before opening it', async ({ page }) => {
+	await page.goto('/');
+	const box = page.getByRole('searchbox');
+	await box.fill('dragon');
+	await expect.poll(() => page.url()).toContain('q=dragon');
+	await page.locator('a[href^="#/card/"]').first().click();
+	await expect(page).toHaveURL(/#\/card\//);
+	await page.goBack();
+	await expect(box).toHaveValue('dragon');
+	expect(page.url()).toContain('q=dragon');
+});
+
+test('back from a card restores a type filter chosen in the panel', async ({ page }) => {
+	await page.goto('/');
+	const monsters = page.locator('aside button[aria-pressed]', { hasText: /^(monstruo|monster)$/i });
+	await monsters.click();
+	await expect.poll(() => page.url()).toContain('t=M');
+	await page.locator('a[href^="#/card/"]').first().click();
+	await expect(page).toHaveURL(/#\/card\//);
+	await page.goBack();
+	await expect(monsters).toHaveAttribute('aria-pressed', 'true');
+	expect(page.url()).toContain('t=M');
+	await expect(monsters).toHaveAttribute('aria-pressed', 'true');
+});
