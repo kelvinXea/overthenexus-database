@@ -1,4 +1,5 @@
 import { staticUrl } from './static.ts';
+import { automaticPacks } from '#lib/rules/unlock.ts';
 import { normalize } from '#lib/search/normalize.ts';
 import type { TextIndex } from '#lib/search/filters.ts';
 import {
@@ -19,32 +20,40 @@ function initialLang(): Lang {
 	return (LANGS as readonly string[]).includes(browserLang) ? (browserLang as Lang) : 'en';
 }
 
-function readPrefs(): { lang: Lang; mode: Mode } {
+function readPrefs(): { lang: Lang; mode: Mode; dimUnowned: boolean } {
 	try {
 		const stored = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as {
 			lang?: unknown;
 			mode?: unknown;
+			dimUnowned?: unknown;
 		};
 		return {
 			lang: LANGS.find((code) => code === stored.lang) ?? initialLang(),
-			mode: stored.mode === 'turbo' ? 'turbo' : 'normal'
+			mode: stored.mode === 'turbo' ? 'turbo' : 'normal',
+			dimUnowned: stored.dimUnowned === true
 		};
 	} catch {
-		return { lang: initialLang(), mode: 'normal' };
+		return { lang: initialLang(), mode: 'normal', dimUnowned: false };
 	}
 }
 
 class Prefs {
 	lang = $state<Lang>('es');
 	mode = $state<Mode>('normal');
+	/** Greys out cards whose packs the player has not unlocked. */
+	dimUnowned = $state(false);
 
 	init() {
 		const stored = readPrefs();
 		this.lang = stored.lang;
 		this.mode = stored.mode;
+		this.dimUnowned = stored.dimUnowned;
 		$effect.root(() => {
 			$effect(() => {
-				localStorage.setItem(PREFS_KEY, JSON.stringify({ lang: this.lang, mode: this.mode }));
+				localStorage.setItem(
+					PREFS_KEY,
+					JSON.stringify({ lang: this.lang, mode: this.mode, dimUnowned: this.dimUnowned })
+				);
 			});
 		});
 	}
@@ -56,6 +65,15 @@ const COLLECTION_KEY = 'otn.collection.v1';
 /** Packs the player marked as unlocked. */
 class Collection {
 	marked = $state<number[]>([]);
+	/** Marked packs plus the automatic ones. */
+	owned = $derived.by(() => {
+		const marked = new Set(this.marked);
+		return new Set([...marked, ...automaticPacks(data.game?.packs ?? [], marked)]);
+	});
+	/** Packs the packs page lists: the only ones that can be unlocked. */
+	unlockable = $derived(
+		new Set((data.game?.packs ?? []).filter((pack) => pack.unlock).map((pack) => pack.pack))
+	);
 
 	init() {
 		try {

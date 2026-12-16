@@ -53,3 +53,12 @@ test('a monster card shows its class in the sheet and in the list', async ({ pag
 	await page.goto('/#/?q=dark magician&t=M');
 	await expect(page.locator('a[href^="#/card/"]').first()).toContainText(/(Normal|Effect|Efecto)/);
 });
+
+test('cards of locked packs are dimmed once the toggle is on', async ({ page }) => {
+	await page.goto('/');
+	const dimmed = page.locator('a[href^="#/card/"].opacity-40');
+	await expect(page.locator('a[href^="#/card/"]').first()).toBeVisible();
+	await expect(dimmed).toHaveCount(0);
+	await page.getByRole('switch').click();
+	await expect(dimmed.first()).toBeVisible();
+});

@@ -3,6 +3,7 @@
 	import { prefs } from '#lib/data/store.svelte.ts';
 	import { LANGS } from '#lib/data/types.ts';
 	import { LANG_NAMES, UI, uiLang } from '#lib/ui/strings.ts';
+	import DimToggle from './DimToggle.svelte';
 	import ModeSwitch from './ModeSwitch.svelte';
 
 	const ui = $derived(UI[uiLang(prefs.lang)]);
@@ -30,7 +31,7 @@
 				{ui.navPacks}
 			</a>
 		</nav>
-		{#if !onPacks}<ModeSwitch />{/if}
+		{#if !onPacks}<DimToggle /><ModeSwitch />{/if}
 		<!-- On phones the select is invisible over a short language code. -->
 		<label class="relative shrink-0 text-sm" title={ui.cardLang}>
 			<span class="sr-only">{ui.cardLang}</span>

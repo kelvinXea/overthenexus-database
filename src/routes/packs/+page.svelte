@@ -22,7 +22,7 @@
 		game.packs.filter((pack) => pack.unlock).sort((first, second) => first.pack - second.pack)
 	);
 	const automatic = $derived(automaticPacks(packs, new Set(collection.marked)));
-	const isOwned = (number: number) => automatic.has(number) || collection.marked.includes(number);
+	const isOwned = (number: number) => collection.owned.has(number);
 	const ownedCount = $derived(packs.filter((pack) => isOwned(pack.pack)).length);
 
 	let query = $state('');

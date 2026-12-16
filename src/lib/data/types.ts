@@ -164,30 +164,30 @@ export interface UnlockText {
 export type Unlock =
 	| { type: 'start'; text: UnlockText }
 	| {
-		type: 'story';
-		text: UnlockText;
-		chapter: 2 | 3 | 4 | 5 | 6 | 'final';
-		/** The game's internal flag. */
-		flag: number;
-	}
+			type: 'story';
+			text: UnlockText;
+			chapter: 2 | 3 | 4 | 5 | 6 | 'final';
+			/** The game's internal flag. */
+			flag: number;
+	  }
 	| { type: 'single_duels'; text: UnlockText; count: number }
 	| {
-		type: 'defeat';
-		text: UnlockText;
-		times: 3;
-		/** name is null for rivals 113..118 (pack 46). */
-		opponents: { id: number; name: Named | null }[];
-		tag_teams: { ids: [number, number]; names: [Named, Named] }[];
-		requires_story_end?: true;
-	}
+			type: 'defeat';
+			text: UnlockText;
+			times: 3;
+			/** name is null for rivals 113..118 (pack 46). */
+			opponents: { id: number; name: Named | null }[];
+			tag_teams: { ids: [number, number]; names: [Named, Named] }[];
+			requires_story_end?: true;
+	  }
 	| { type: 'event'; text: UnlockText; flag: number }
 	| { type: 'duel_everyone'; text: UnlockText }
 	| {
-		type: 'cpu_available';
-		text: UnlockText;
-		mode: 'duel' | 'tag' | 'turbo' | 'tag_turbo';
-		count: number;
-	}
+			type: 'cpu_available';
+			text: UnlockText;
+			mode: 'duel' | 'tag' | 'turbo' | 'tag_turbo';
+			count: number;
+	  }
 	| { type: 'all_wce'; text: UnlockText }
 	| { type: 'all_packs'; text: UnlockText; completion: 95 };
 

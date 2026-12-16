@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Pack } from '#lib/data/types.ts';
-import { automaticPacks } from './unlock.ts';
+import type { Card, Pack } from '#lib/data/types.ts';
+import { automaticPacks, isUnavailable } from './unlock.ts';
 
 const FILE = resolve(__dirname, '../../../static/data/packs.json');
 const present = existsSync(FILE);
@@ -28,5 +28,20 @@ describe.skipIf(!present)('automaticPacks (real data)', () => {
 	it('pack 60 is never automatic', () => {
 		const everything = new Set(withUnlock.map((pack) => pack.pack));
 		expect(automaticPacks(withUnlock, everything).has(60)).toBe(false);
+	});
+});
+
+describe('isUnavailable', () => {
+	const unlockable = new Set([1, 2, 60]);
+	const card = (pk?: number[]) => ({ pk }) as Card;
+
+	it('dims a card only when none of its unlockable packs is owned', () => {
+		expect(isUnavailable(card([2]), new Set([1]), unlockable)).toBe(true);
+		expect(isUnavailable(card([1, 2]), new Set([1]), unlockable)).toBe(false);
+	});
+
+	it('never dims cards without an unlockable pack', () => {
+		expect(isUnavailable(card([70, 75]), new Set(), unlockable)).toBe(false);
+		expect(isUnavailable(card(), new Set(), unlockable)).toBe(false);
 	});
 });

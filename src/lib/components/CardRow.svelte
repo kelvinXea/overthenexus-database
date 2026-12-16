@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { data, prefs } from '#lib/data/store.svelte.ts';
+	import { collection, data, prefs } from '#lib/data/store.svelte.ts';
 	import type { Card } from '#lib/data/types.ts';
 	import { isSpeedSpell } from '#lib/rules/mode.ts';
+	import { isUnavailable } from '#lib/rules/unlock.ts';
 	import { ATTRIBUTES, CARD_TYPES, ICONS, uiLang } from '#lib/ui/strings.ts';
 	import { localName } from '#lib/ui/catalog.ts';
 	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
@@ -9,6 +10,9 @@
 
 	let { card }: { card: Card } = $props();
 
+	const dimmed = $derived(
+		prefs.dimUnowned && isUnavailable(card, collection.owned, collection.unlockable)
+	);
 	const uiLanguage = $derived(uiLang(prefs.lang));
 	const name = $derived(data.game?.names[prefs.lang][card.i] ?? '');
 	const race = $derived(
@@ -33,7 +37,9 @@
 
 <a
 	href="#/card/{card.id}"
-	class="flex h-full items-center gap-3 rounded-lg px-2 transition-colors hover:bg-surface"
+	class="flex h-full items-center gap-3 rounded-lg px-2 transition-colors hover:bg-surface {dimmed
+		? 'opacity-40 grayscale'
+		: ''}"
 >
 	<div class="relative">
 		<CardArt {card} class="size-12" />

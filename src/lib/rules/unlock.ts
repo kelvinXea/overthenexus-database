@@ -1,4 +1,4 @@
-import type { Pack } from '#lib/data/types.ts';
+import type { Card, Pack } from '#lib/data/types.ts';
 
 /** Packs the player never has to mark: the starting ones and the derived ones. */
 export function automaticPacks(packs: readonly Pack[], marked: ReadonlySet<number>): Set<number> {
@@ -14,6 +14,19 @@ export function automaticPacks(packs: readonly Pack[], marked: ReadonlySet<numbe
 	if (worldChampionship.every(owned) && storyEnds.some(owned))
 		for (const pack of packs) if (pack.unlock?.type === 'all_wce') automatic.add(pack.pack);
 	return automatic;
+}
+
+/**
+ * True when the card only comes from unlockable packs and none is owned. Cards found only in
+ * structure decks or nowhere are never unavailable: the packs page does not say how to get them.
+ */
+export function isUnavailable(
+	card: Card,
+	owned: ReadonlySet<number>,
+	unlockable: ReadonlySet<number>
+): boolean {
+	const packs = card.pk?.filter((pack) => unlockable.has(pack)) ?? [];
+	return packs.length > 0 && !packs.some((pack) => owned.has(pack));
 }
 
 /** Filter groups of the packs page. */
