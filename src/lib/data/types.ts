@@ -148,7 +148,48 @@ export interface Pack {
 	deck_file?: string;
 	/** File name in static/packs. */
 	cover?: string;
+	/** Packs 1..60 only. */
+	unlock?: Unlock;
 }
+
+export type Named = Record<Lang, string>;
+
+/** Sentence ready to show, in the two interface languages. */
+export interface UnlockText {
+	es: string;
+	en: string;
+}
+
+/** How a pack becomes available ; `text` is the full sentence. */
+export type Unlock =
+	| { type: 'start'; text: UnlockText }
+	| {
+		type: 'story';
+		text: UnlockText;
+		chapter: 2 | 3 | 4 | 5 | 6 | 'final';
+		/** The game's internal flag. */
+		flag: number;
+	}
+	| { type: 'single_duels'; text: UnlockText; count: number }
+	| {
+		type: 'defeat';
+		text: UnlockText;
+		times: 3;
+		/** name is null for rivals 113..118 (pack 46). */
+		opponents: { id: number; name: Named | null }[];
+		tag_teams: { ids: [number, number]; names: [Named, Named] }[];
+		requires_story_end?: true;
+	}
+	| { type: 'event'; text: UnlockText; flag: number }
+	| { type: 'duel_everyone'; text: UnlockText }
+	| {
+		type: 'cpu_available';
+		text: UnlockText;
+		mode: 'duel' | 'tag' | 'turbo' | 'tag_turbo';
+		count: number;
+	}
+	| { type: 'all_wce'; text: UnlockText }
+	| { type: 'all_packs'; text: UnlockText; completion: 95 };
 
 /** A row of data/cpu_decks.json: an opponent's deck. */
 export interface CpuDeck {

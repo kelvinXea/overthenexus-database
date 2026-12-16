@@ -91,13 +91,57 @@ const catalogs = z.strictObject({
 	search_genre_bits: z.record(z.string(), catalogEntry)
 });
 
+const named = z.record(lang, z.string());
+const unlockText = z.strictObject({ es: z.string(), en: z.string() });
+const unlock = z.discriminatedUnion('type', [
+	z.strictObject({ type: z.literal('start'), text: unlockText }),
+	z.strictObject({
+		type: z.literal('story'),
+		text: unlockText,
+		chapter: z.union([
+			z.literal(2),
+			z.literal(3),
+			z.literal(4),
+			z.literal(5),
+			z.literal(6),
+			z.literal('final')
+		]),
+		flag: z.int()
+	}),
+	z.strictObject({ type: z.literal('single_duels'), text: unlockText, count: z.int() }),
+	z.strictObject({
+		type: z.literal('defeat'),
+		text: unlockText,
+		times: z.literal(3),
+		opponents: z.array(z.strictObject({ id: z.int(), name: named.nullable() })),
+		tag_teams: z.array(
+			z.strictObject({
+				ids: z.tuple([z.int(), z.int()]),
+				names: z.tuple([named, named])
+			})
+		),
+		requires_story_end: opt(z.literal(true))
+	}),
+	z.strictObject({ type: z.literal('event'), text: unlockText, flag: z.int() }),
+	z.strictObject({ type: z.literal('duel_everyone'), text: unlockText }),
+	z.strictObject({
+		type: z.literal('cpu_available'),
+		text: unlockText,
+		mode: z.enum(['duel', 'tag', 'turbo', 'tag_turbo']),
+		count: z.int()
+	}),
+	z.strictObject({ type: z.literal('all_wce'), text: unlockText }),
+	z.strictObject({ type: z.literal('all_packs'), text: unlockText, completion: z.literal(95) })
+]);
+
 const pack = z.strictObject({
 	pack: z.int(),
 	name: z.record(lang, z.string().nullable()),
 	description: z.record(lang, z.string().nullable()),
 	kind: z.enum(['pack', 'random', 'structure_deck', 'unknown']),
 	deck_file: opt(z.string()),
-	cover: opt(z.string())
+	cover: opt(z.string()),
+	unlock: opt(unlock)
 });
 
 const cpuDeck = z.strictObject({

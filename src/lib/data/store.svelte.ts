@@ -51,6 +51,35 @@ class Prefs {
 }
 export const prefs = new Prefs();
 
+const COLLECTION_KEY = 'otn.collection.v1';
+
+/** Packs the player marked as unlocked. */
+class Collection {
+	marked = $state<number[]>([]);
+
+	init() {
+		try {
+			const stored = JSON.parse(localStorage.getItem(COLLECTION_KEY) ?? '[]') as unknown;
+			if (Array.isArray(stored))
+				this.marked = stored.filter((value): value is number => Number.isInteger(value));
+		} catch {
+			this.marked = [];
+		}
+		$effect.root(() => {
+			$effect(() => {
+				localStorage.setItem(COLLECTION_KEY, JSON.stringify(this.marked));
+			});
+		});
+	}
+
+	toggle(pack: number) {
+		this.marked = this.marked.includes(pack)
+			? this.marked.filter((other) => other !== pack)
+			: [...this.marked, pack];
+	}
+}
+export const collection = new Collection();
+
 export interface GameData {
 	cards: Card[];
 	byId: Map<number, Card>;

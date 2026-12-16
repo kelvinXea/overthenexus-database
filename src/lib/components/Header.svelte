@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { prefs } from '#lib/data/store.svelte.ts';
 	import { LANGS } from '#lib/data/types.ts';
 	import { LANG_NAMES, UI, uiLang } from '#lib/ui/strings.ts';
 	import ModeSwitch from './ModeSwitch.svelte';
 
 	const ui = $derived(UI[uiLang(prefs.lang)]);
+	const onPacks = $derived(page.route.id === '/packs');
+	const linkClass = (current: boolean) =>
+		`rounded-full px-2.5 py-1.5 transition-colors ${current ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`;
 </script>
 
 <header
@@ -18,7 +22,15 @@
 			<span class="hidden sm:inline">{ui.title}</span>
 			<span class="sm:hidden">{ui.shortTitle}</span>
 		</a>
-		<ModeSwitch />
+		<nav class="flex shrink-0 gap-1 text-sm font-semibold">
+			<a href="#/" aria-current={onPacks ? undefined : 'page'} class={linkClass(!onPacks)}>
+				{ui.navCards}
+			</a>
+			<a href="#/packs" aria-current={onPacks ? 'page' : undefined} class={linkClass(onPacks)}>
+				{ui.navPacks}
+			</a>
+		</nav>
+		{#if !onPacks}<ModeSwitch />{/if}
 		<!-- On phones the select is invisible over a short language code. -->
 		<label class="relative shrink-0 text-sm" title={ui.cardLang}>
 			<span class="sr-only">{ui.cardLang}</span>

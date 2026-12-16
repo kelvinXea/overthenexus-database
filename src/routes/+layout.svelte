@@ -2,13 +2,14 @@
 	import './layout.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import Header from '#lib/components/Header.svelte';
-	import { data, prefs } from '#lib/data/store.svelte.ts';
+	import { collection, data, prefs } from '#lib/data/store.svelte.ts';
 	import { UI, uiLang } from '#lib/ui/strings.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
 	prefs.init();
+	collection.init();
 	void data.load();
 
 	const ui = $derived(UI[uiLang(prefs.lang)]);
