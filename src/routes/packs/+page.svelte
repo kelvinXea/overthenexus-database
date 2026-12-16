@@ -59,7 +59,6 @@
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold">{ui.packsTitle}</h1>
-			<p class="mt-1 text-sm text-muted">{ui.packsIntro}</p>
 		</div>
 		<div class="w-full max-w-xs min-w-60 flex-1">
 			<div class="mb-1.5 flex justify-between text-sm text-muted">
