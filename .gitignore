@@ -30,6 +30,9 @@ test-results
 /static/art/
 /static/packs/
 /static/icons/
+/static/favicon.ico
+/static/logo_h80.png
+/static/logo_h120.png
 web-data.tar.gz
 # Portable Node and Playwright browsers
 /.tools/
