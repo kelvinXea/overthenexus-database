@@ -19,15 +19,11 @@
 	const race = $derived(
 		card.ra ? (localName(data.game?.catalogs.races[card.ra], prefs.lang) ?? card.ra) : ''
 	);
+	const level = $derived(card.t === 'M' && card.lv ? `★${card.lv}` : '');
+	const stats = $derived(card.t === 'M' ? `${card.atk ?? '?'} / ${card.def ?? '?'}` : '');
 	const summary = $derived(
 		card.t === 'M'
-			? [
-					card.at ? ATTRIBUTES[uiLanguage][card.at] : '',
-					race,
-					monsterClass(card, uiLanguage),
-					card.lv ? `★${card.lv}` : '',
-					`${card.atk ?? '?'}/${card.def ?? '?'}`
-				]
+			? [card.at ? ATTRIBUTES[uiLanguage][card.at] : '', race, monsterClass(card, uiLanguage)]
 					.filter(Boolean)
 					.join(' · ')
 			: [CARD_TYPES[uiLanguage][card.t], card.ic ? ICONS[uiLanguage][card.ic] : '']
@@ -52,8 +48,21 @@
 	<div class="min-w-0 flex-1">
 		<div class="truncate font-medium">{name}</div>
 		{#if dimmed}<span class="sr-only">{ui.packLocked}</span>{/if}
-		<div class="truncate text-sm text-muted">{summary}</div>
+		<div class="truncate text-sm text-muted">
+			{summary}<span class="sm:hidden">
+				{[level, stats]
+					.filter(Boolean)
+					.map((part) => ` · ${part}`)
+					.join('')}
+			</span>
+		</div>
 	</div>
+	{#if stats}
+		<div class="hidden shrink-0 items-baseline gap-4 text-sm tabular-nums sm:flex">
+			<span class="w-8 text-right text-muted">{level}</span>
+			<span class="w-24 text-right font-medium">{stats}</span>
+		</div>
+	{/if}
 	{#if isSpeedSpell(card)}
 		<span class="rounded bg-turbo/20 px-1.5 text-xs font-semibold text-turbo">SP</span>
 	{/if}

@@ -182,7 +182,7 @@
 								<Dialog.Title class="font-semibold">{ui.filters}</Dialog.Title>
 								<button
 									type="button"
-									class="text-sm text-gold disabled:opacity-40"
+									class="-my-2 -mr-3 min-h-11 px-3 text-sm text-gold disabled:opacity-40"
 									disabled={!activeCount}
 									onclick={clear}
 								>
@@ -190,7 +190,7 @@
 								</button>
 							</div>
 							<div class="overflow-y-auto px-4 py-4">
-								<FilterPanel bind:filter />
+								<FilterPanel bind:filter labeled />
 							</div>
 							<div class="border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
 								<Dialog.Close

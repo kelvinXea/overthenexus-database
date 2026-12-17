@@ -16,7 +16,10 @@
 	class="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75"
 >
 	<div class="mx-auto flex max-w-6xl items-center gap-1 px-3 py-2 sm:gap-4 sm:px-4">
-		<a href="#/" class="mr-auto shrink-0 text-base font-bold tracking-tight text-gold sm:text-lg">
+		<a
+			href="#/"
+			class="-my-0.5 mr-auto inline-flex min-h-11 min-w-11 shrink-0 items-center text-base font-bold tracking-tight text-gold sm:text-lg"
+		>
 			<span class="hidden sm:inline">{ui.title}</span>
 			<span class="sm:hidden">{ui.shortTitle}</span>
 		</a>
@@ -32,7 +35,10 @@
 				{ui.navPacks}
 			</a>
 		</nav>
-		{#if !onPacks}<DimToggle /><ModeSwitch />{/if}
+		<!-- Kept in the layout on the packs page so the header does not shift between routes. -->
+		<div class="flex items-center gap-1 sm:gap-4 {onPacks ? 'invisible' : ''}" inert={onPacks}>
+			<DimToggle /><ModeSwitch />
+		</div>
 		<!-- On phones the select is invisible over a short language code. -->
 		<label
 			class="relative shrink-0 rounded-lg text-sm has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-gold sm:has-[select:focus-visible]:outline-0"

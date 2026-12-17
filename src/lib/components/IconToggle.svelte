@@ -6,8 +6,15 @@
 		name,
 		icon,
 		pressed,
-		onclick
-	}: { name: string; icon: string | null; pressed: boolean; onclick: () => void } = $props();
+		onclick,
+		labeled = false
+	}: {
+		name: string;
+		icon: string | null;
+		pressed: boolean;
+		onclick: () => void;
+		labeled?: boolean;
+	} = $props();
 
 	const LONG_PRESS_MS = 400;
 	const TOUCH_TOOLTIP_MS = 2000;
@@ -55,7 +62,9 @@
 	<Tooltip.Trigger
 		id={triggerId}
 		type="button"
-		class="icon-button select-none [-webkit-touch-callout:none]"
+		class="icon-button select-none [-webkit-touch-callout:none] {labeled && icon
+			? 'h-auto w-[4.5rem] flex-col gap-0.5 py-1'
+			: ''}"
 		aria-label={name}
 		aria-pressed={pressed}
 		{onpointerdown}
@@ -70,6 +79,14 @@
 	>
 		{#if icon}
 			<img src={staticUrl(`icons/${icon}.svg`)} alt="" width="32" height="32" class="pixelated" />
+			{#if labeled}
+				<span
+					class="line-clamp-2 w-full px-0.5 text-center text-[10px] leading-tight"
+					aria-hidden="true"
+				>
+					{name}
+				</span>
+			{/if}
 		{:else}
 			<span class="px-2 text-xs">{name}</span>
 		{/if}

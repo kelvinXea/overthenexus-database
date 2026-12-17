@@ -27,7 +27,7 @@
 		uiLang
 	} from '#lib/ui/strings.ts';
 
-	let { filter = $bindable() }: { filter: Filter } = $props();
+	let { filter = $bindable(), labeled = false }: { filter: Filter; labeled?: boolean } = $props();
 
 	const uiLanguage = $derived(uiLang(prefs.lang));
 	const ui = $derived(UI[uiLanguage]);
@@ -84,7 +84,7 @@
 {/snippet}
 
 {#snippet iconToggle(name: string, icon: string | null, pressed: boolean, onclick: () => void)}
-	<IconToggle {name} {icon} {pressed} {onclick} />
+	<IconToggle {name} {icon} {pressed} {onclick} {labeled} />
 {/snippet}
 
 {#snippet chosen(field: ListField, options: NumericOption[])}
