@@ -43,7 +43,11 @@ class Prefs {
 	/** Greys out cards whose packs the player has not unlocked. */
 	dimUnowned = $state(false);
 
+	#started = false;
+
 	init() {
+		if (this.#started) return;
+		this.#started = true;
 		const stored = readPrefs();
 		this.lang = stored.lang;
 		this.mode = stored.mode;
@@ -75,7 +79,11 @@ class Collection {
 		new Set((data.game?.packs ?? []).filter((pack) => pack.unlock).map((pack) => pack.pack))
 	);
 
+	#started = false;
+
 	init() {
+		if (this.#started) return;
+		this.#started = true;
 		try {
 			const stored = JSON.parse(localStorage.getItem(COLLECTION_KEY) ?? '[]') as unknown;
 			if (Array.isArray(stored))
@@ -121,6 +129,8 @@ class DataStore {
 	error = $state<string | null>(null);
 	/** Card texts per language, loaded on demand. */
 	texts = $state.raw<Partial<Record<Lang, string[]>>>({});
+	/** Languages whose texts failed to load; asking again retries them. */
+	textsFailed = $state.raw<Lang[]>([]);
 	#loading = new Map<Lang, Promise<void>>();
 
 	/** For pages: the layout renders them only once the data has loaded. */
@@ -165,9 +175,15 @@ class DataStore {
 	loadTexts(lang: Lang): Promise<void> {
 		let pending = this.#loading.get(lang);
 		if (!pending) {
-			pending = fetchJson<string[]>(`data/texts/${lang}.json`).then((texts) => {
-				this.texts = { ...this.texts, [lang]: texts };
-			});
+			this.textsFailed = this.textsFailed.filter((failed) => failed !== lang);
+			pending = fetchJson<string[]>(`data/texts/${lang}.json`)
+				.then((texts) => {
+					this.texts = { ...this.texts, [lang]: texts };
+				})
+				.catch(() => {
+					this.#loading.delete(lang);
+					this.textsFailed = [...this.textsFailed, lang];
+				});
 			this.#loading.set(lang, pending);
 		}
 		return pending;
@@ -175,19 +191,36 @@ class DataStore {
 }
 export const data = new DataStore();
 
-/** Search index: names in the 7 languages, plus texts in the chosen language and English. */
+let lastIndex: { game: GameData; lists: string[][]; index: TextIndex } | null = null;
+
+/** Languages whose texts the search reads: the chosen one and English. */
+export const textLangs = (lang: Lang): Lang[] => (lang === 'en' ? ['en'] : [lang, 'en']);
+
+/**
+ * Search index: names in the 7 languages, plus the texts already loaded. Without texts it matches by
+ * name only instead of matching everything.
+ */
 export function buildTextIndex(
 	game: GameData,
 	texts: Partial<Record<Lang, string[]>>,
 	lang: Lang
-): TextIndex | null {
-	const langs: Lang[] = lang === 'en' ? ['en'] : [lang, 'en'];
-	const lists = langs.map((code) => texts[code]).filter((list) => list !== undefined);
-	if (lists.length < langs.length) return null;
-	return {
+): TextIndex {
+	const lists = textLangs(lang)
+		.map((code) => texts[code])
+		.filter((list) => list !== undefined);
+	// The search page is mounted again every time the user returns from a card.
+	if (
+		lastIndex?.game === game &&
+		lastIndex.lists.length === lists.length &&
+		lastIndex.lists.every((list, position) => list === lists[position])
+	)
+		return lastIndex.index;
+	const index = {
 		names: game.normalizedNames,
 		texts: game.cards.map(
 			(_, row) => ' ' + lists.map((list) => normalize(list[row] ?? '')).join(' | ')
 		)
 	};
+	lastIndex = { game, lists, index };
+	return index;
 }

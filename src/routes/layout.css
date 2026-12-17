@@ -46,7 +46,15 @@
 }
 
 @utility field {
-	@apply min-h-10 rounded-lg border border-border bg-surface px-3 text-text placeholder:text-muted/70 focus:border-gold focus:outline-none;
+	@apply min-h-10 rounded-lg border border-border bg-surface px-3 text-text placeholder:text-muted/70 focus:border-gold;
+}
+
+@utility menu {
+	@apply z-[60] max-h-64 overflow-y-auto rounded-lg border border-border bg-surface-2 py-1 shadow-lg;
+}
+
+@utility menu-item {
+	@apply flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3 text-sm data-highlighted:bg-surface data-selected:text-gold;
 }
 
 @utility icon-button {

@@ -7,6 +7,27 @@ export type Attribute = 'DARK' | 'LIGHT' | 'EARTH' | 'WATER' | 'FIRE' | 'WIND' |
 export type Icon =
 	'Normal' | 'Continuous' | 'Equip' | 'Quick-Play' | 'Counter' | 'Field' | 'Ritual';
 export type Rarity = 'Common' | 'Rare' | 'Super Rare' | 'Ultra Rare';
+
+export const CARD_TYPE_LIST: readonly CardType[] = ['M', 'S', 'T'];
+export const ATTRIBUTE_LIST: readonly Attribute[] = [
+	'DARK',
+	'LIGHT',
+	'EARTH',
+	'WATER',
+	'FIRE',
+	'WIND',
+	'DIVINE'
+];
+export const ICON_LIST: readonly Icon[] = [
+	'Normal',
+	'Continuous',
+	'Equip',
+	'Quick-Play',
+	'Field',
+	'Ritual',
+	'Counter'
+];
+export const RARITY_LIST: readonly Rarity[] = ['Common', 'Rare', 'Super Rare', 'Ultra Rare'];
 /** 0 forbidden, 1 limited, 2 semi-limited. */
 export type BanStatus = 0 | 1 | 2;
 /** The game's frame names (frame in generar.py). */

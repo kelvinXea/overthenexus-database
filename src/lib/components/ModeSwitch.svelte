@@ -9,16 +9,15 @@
 
 <div
 	class="inline-flex shrink-0 rounded-full border border-border bg-surface p-0.5"
-	role="radiogroup"
+	role="group"
 	aria-label={ui.modeLabel}
 >
 	{#each modes as mode (mode)}
 		<button
 			type="button"
-			role="radio"
-			aria-checked={prefs.mode === mode}
+			aria-pressed={prefs.mode === mode}
 			title={mode === 'normal' ? ui.modeHelpNormal : ui.modeHelpTurbo}
-			class="min-h-9 rounded-full px-3 text-sm font-semibold whitespace-nowrap transition-colors
+			class="min-h-9 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-3
 				{prefs.mode === mode
 				? mode === 'turbo'
 					? 'bg-turbo text-background'

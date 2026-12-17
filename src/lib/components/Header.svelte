@@ -9,22 +9,23 @@
 	const ui = $derived(UI[uiLang(prefs.lang)]);
 	const onPacks = $derived(page.route.id === '/packs');
 	const linkClass = (current: boolean) =>
-		`rounded-full px-2.5 py-1.5 transition-colors ${current ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`;
+		`rounded-full px-2 py-1.5 transition-colors sm:px-2.5 ${current ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`;
 </script>
 
 <header
 	class="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75"
 >
-	<div class="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2 sm:gap-4">
-		<a
-			href="#/"
-			class="mr-auto min-w-0 truncate text-base font-bold tracking-tight text-gold sm:text-lg"
-		>
+	<div class="mx-auto flex max-w-6xl items-center gap-1 px-3 py-2 sm:gap-4 sm:px-4">
+		<a href="#/" class="mr-auto shrink-0 text-base font-bold tracking-tight text-gold sm:text-lg">
 			<span class="hidden sm:inline">{ui.title}</span>
 			<span class="sm:hidden">{ui.shortTitle}</span>
 		</a>
 		<nav class="flex shrink-0 gap-1 text-sm font-semibold">
-			<a href="#/" aria-current={onPacks ? undefined : 'page'} class={linkClass(!onPacks)}>
+			<a
+				href="#/"
+				aria-current={onPacks ? undefined : 'page'}
+				class="{linkClass(!onPacks)} max-sm:hidden"
+			>
 				{ui.navCards}
 			</a>
 			<a href="#/packs" aria-current={onPacks ? 'page' : undefined} class={linkClass(onPacks)}>
@@ -33,10 +34,13 @@
 		</nav>
 		{#if !onPacks}<DimToggle /><ModeSwitch />{/if}
 		<!-- On phones the select is invisible over a short language code. -->
-		<label class="relative shrink-0 text-sm" title={ui.cardLang}>
+		<label
+			class="relative shrink-0 rounded-lg text-sm has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-gold sm:has-[select:focus-visible]:outline-0"
+			title={ui.cardLang}
+		>
 			<span class="sr-only">{ui.cardLang}</span>
 			<span
-				class="flex field min-h-9 items-center gap-1 px-2.5 font-semibold uppercase sm:hidden"
+				class="flex field min-h-9 items-center gap-1 px-2 font-semibold uppercase sm:hidden"
 				aria-hidden="true"
 			>
 				{prefs.lang}<span class="text-xs text-muted">▾</span>

@@ -5,6 +5,11 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<meta name="theme-color" content="#161a2b" />
+		<!-- Same URLs as the fetches in store.svelte.ts: they start before the JavaScript has loaded. -->
+		<link rel="preload" as="fetch" crossorigin href="./data/cards.json" />
+		<link rel="preload" as="fetch" crossorigin href="./data/names.json" />
+		<link rel="preload" as="fetch" crossorigin href="./data/catalogs.json" />
+		<link rel="preload" as="fetch" crossorigin href="./data/packs.json" />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

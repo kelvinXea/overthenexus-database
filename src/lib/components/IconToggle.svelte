@@ -18,9 +18,16 @@
 	let pressTimer: ReturnType<typeof setTimeout> | undefined;
 	let closeTimer: ReturnType<typeof setTimeout> | undefined;
 	let longPressed = false;
+	let pointerType = '';
+
+	$effect(() => () => {
+		clearTimeout(pressTimer);
+		clearTimeout(closeTimer);
+	});
 
 	// Bits UI never opens tooltips for touch pointers, so a long press does it.
 	function onpointerdown(event: PointerEvent) {
+		pointerType = event.pointerType;
 		if (event.pointerType !== 'touch') return;
 		longPressed = false;
 		clearTimeout(pressTimer);
@@ -56,7 +63,8 @@
 		onpointercancel={cancelPress}
 		onpointerleave={cancelPress}
 		oncontextmenu={(event) => {
-			event.preventDefault();
+			// The long press of a finger would open the browser menu; the mouse keeps its own.
+			if (pointerType === 'touch') event.preventDefault();
 		}}
 		onclick={handleClick}
 	>

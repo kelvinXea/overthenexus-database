@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { Tooltip } from 'bits-ui';
+	import FilterCombobox from './FilterCombobox.svelte';
 	import IconToggle from './IconToggle.svelte';
+	import SelectField from './SelectField.svelte';
 	import type { Snippet } from 'svelte';
 	import {
 		CARD_TYPE_ICONS,
@@ -11,7 +13,7 @@
 		raceIcon
 	} from '#lib/ui/icons.ts';
 	import { data, prefs } from '#lib/data/store.svelte.ts';
-	import type { Attribute, CardType, Icon, Rarity } from '#lib/data/types.ts';
+	import { ATTRIBUTE_LIST, CARD_TYPE_LIST, ICON_LIST, RARITY_LIST } from '#lib/data/types.ts';
 	import { SORTS, TRAITS, type Filter, type Range } from '#lib/search/filters.ts';
 	import { catalogOptions, localName, type Option } from '#lib/ui/catalog.ts';
 	import {
@@ -30,19 +32,6 @@
 	const uiLanguage = $derived(uiLang(prefs.lang));
 	const ui = $derived(UI[uiLanguage]);
 	const catalogs = $derived(data.game?.catalogs);
-
-	const CARD_TYPE_LIST: CardType[] = ['M', 'S', 'T'];
-	const ATTRIBUTE_LIST: Attribute[] = ['DARK', 'LIGHT', 'EARTH', 'WATER', 'FIRE', 'WIND', 'DIVINE'];
-	const ICON_LIST: Icon[] = [
-		'Normal',
-		'Continuous',
-		'Equip',
-		'Quick-Play',
-		'Field',
-		'Ritual',
-		'Counter'
-	];
-	const RARITY_LIST: Rarity[] = ['Common', 'Rare', 'Super Rare', 'Ultra Rare'];
 
 	function toggle<T>(list: T[], item: T): T[] {
 		return list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
@@ -80,12 +69,6 @@
 	]);
 
 	type ListField = 'archetypes' | 'characteristics' | 'packs';
-	function addFromSelect(field: ListField, event: Event) {
-		const select = event.currentTarget as HTMLSelectElement;
-		const id = Number(select.value);
-		if (select.value && !filter[field].includes(id)) filter[field] = [...filter[field], id];
-		select.value = '';
-	}
 	const selectGroups = $derived([
 		{ field: 'archetypes' as const, label: ui.archetypes, options: archetypes },
 		{ field: 'characteristics' as const, label: ui.characteristics, options: characteristics },
@@ -118,7 +101,7 @@
 	{/each}
 {/snippet}
 
-<Tooltip.Provider delayDuration={100} skipDelayDuration={0}>
+<Tooltip.Provider delayDuration={100} skipDelayDuration={0} ignoreNonKeyboardFocus>
 	<div class="space-y-5">
 		{#snippet cardTypes()}
 			{#each CARD_TYPE_LIST as cardType (cardType)}
@@ -248,31 +231,27 @@
 				<legend class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">
 					{selectGroup.label}
 				</legend>
-				<select
-					class="field w-full"
-					aria-label={selectGroup.label}
-					onchange={(event) => {
-						addFromSelect(selectGroup.field, event);
-					}}
-				>
-					<option value="">—</option>
-					{#each selectGroup.options as option (option.key)}
-						<option value={option.key}>{option.name}</option>
-					{/each}
-				</select>
+				<FilterCombobox
+					label={selectGroup.label}
+					options={selectGroup.options}
+					bind:selected={filter[selectGroup.field]}
+				/>
 				<div class="flex flex-wrap gap-1.5">
 					{@render chosen(selectGroup.field, selectGroup.options)}
 				</div>
 			</fieldset>
 		{/each}
 
-		<label class="grid gap-2">
+		<div class="grid gap-2">
 			<span class="text-xs font-semibold tracking-wide text-muted uppercase">{ui.sort}</span>
-			<select class="field" bind:value={filter.sort}>
-				{#each SORTS as sort (sort)}
-					<option value={sort}>{SORT_NAMES[uiLanguage][sort]}</option>
-				{/each}
-			</select>
-		</label>
+			<SelectField
+				label={ui.sort}
+				options={SORTS.map((sort) => ({ value: sort, name: SORT_NAMES[uiLanguage][sort] }))}
+				value={filter.sort}
+				onchange={(next) => {
+					filter.sort = SORTS.find((sort) => sort === next) ?? filter.sort;
+				}}
+			/>
+		</div>
 	</div>
 </Tooltip.Provider>

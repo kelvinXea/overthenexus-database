@@ -55,6 +55,10 @@
 	};
 </script>
 
+<svelte:head>
+	<title>{ui.packsTitle} · {ui.shortTitle}</title>
+</svelte:head>
+
 <div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
@@ -65,8 +69,11 @@
 				<span>{ui.unlocked}</span>
 				<strong class="text-text">{ownedCount} / {packs.length}</strong>
 			</div>
-			<div class="h-2 overflow-hidden rounded bg-surface-2">
-				<div class="h-full bg-gold" style:width="{(ownedCount / packs.length) * 100}%"></div>
+			<div class="h-2 overflow-hidden rounded bg-surface-2" aria-hidden="true">
+				<div
+					class="h-full bg-gold"
+					style:width="{packs.length ? (ownedCount / packs.length) * 100 : 0}%"
+				></div>
 			</div>
 		</div>
 	</div>
@@ -167,6 +174,7 @@
 						<button
 							type="button"
 							class="relative z-10 w-fit text-xs font-semibold text-muted hover:text-text"
+							aria-expanded={!folded}
 							onclick={() => {
 								toggleExpanded(pack.pack);
 							}}

@@ -3,7 +3,7 @@
 	import type { Card } from '#lib/data/types.ts';
 	import { isSpeedSpell } from '#lib/rules/mode.ts';
 	import { isUnavailable } from '#lib/rules/unlock.ts';
-	import { ATTRIBUTES, CARD_TYPES, ICONS, uiLang } from '#lib/ui/strings.ts';
+	import { ATTRIBUTES, CARD_TYPES, ICONS, UI, uiLang } from '#lib/ui/strings.ts';
 	import { localName } from '#lib/ui/catalog.ts';
 	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
 	import CardArt from './CardArt.svelte';
@@ -14,6 +14,7 @@
 		prefs.dimUnowned && isUnavailable(card, collection.owned, collection.unlockable)
 	);
 	const uiLanguage = $derived(uiLang(prefs.lang));
+	const ui = $derived(UI[uiLanguage]);
 	const name = $derived(data.game?.names[prefs.lang][card.i] ?? '');
 	const race = $derived(
 		card.ra ? (localName(data.game?.catalogs.races[card.ra], prefs.lang) ?? card.ra) : ''
@@ -50,6 +51,7 @@
 	</div>
 	<div class="min-w-0 flex-1">
 		<div class="truncate font-medium">{name}</div>
+		{#if dimmed}<span class="sr-only">{ui.packLocked}</span>{/if}
 		<div class="truncate text-sm text-muted">{summary}</div>
 	</div>
 	{#if isSpeedSpell(card)}

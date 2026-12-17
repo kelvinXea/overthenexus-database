@@ -10,7 +10,7 @@
 	role="switch"
 	aria-checked={prefs.dimUnowned}
 	title={ui.dimLockedHelp}
-	class="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-sm font-semibold transition-colors
+	class="flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-2 text-sm font-semibold transition-colors sm:px-2.5
 		{prefs.dimUnowned
 		? 'border-gold bg-gold/15 text-gold'
 		: 'border-border bg-surface text-muted hover:text-text'}"

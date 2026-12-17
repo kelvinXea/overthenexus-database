@@ -1,13 +1,14 @@
-import type { Attribute, CardType, Icon, Rarity } from '#lib/data/types.ts';
 import {
-	emptyFilter,
-	SORTS,
-	TRAITS,
-	type Filter,
-	type Range,
-	type Sort,
-	type Trait
-} from './filters.ts';
+	ATTRIBUTE_LIST,
+	CARD_TYPE_LIST,
+	ICON_LIST,
+	RARITY_LIST,
+	type Attribute,
+	type CardType,
+	type Icon,
+	type Rarity
+} from '#lib/data/types.ts';
+import { emptyFilter, SORTS, TRAITS, type Filter, type Range, type Trait } from './filters.ts';
 
 /**
  * The filter lives in the address (#/?q=draw&lv=4&atk=-999…) so searches can be shared and linked to.
@@ -23,6 +24,9 @@ const LISTS = {
 } as const;
 const NUMBERS = { ef: 'effects', ar: 'archetypes', ch: 'characteristics', pk: 'packs' } as const;
 const RANGES = { lv: 'level', atk: 'atk', def: 'def' } as const;
+
+const isOneOf = <Item extends string>(items: readonly Item[], value: string): value is Item =>
+	(items as readonly string[]).includes(value);
 
 function rangeToText([min, max]: Range): string | null {
 	if (min === null && max === null) return null;
@@ -71,14 +75,16 @@ export function paramsToFilter(params: Pick<URLSearchParams, 'get'>): Filter {
 	const filter = emptyFilter();
 	filter.q = params.get('q') ?? '';
 	const list = (key: string) => (params.get(key) ?? '').split('.').filter(Boolean);
-	filter.types = list('t').filter((type): type is CardType => ['M', 'S', 'T'].includes(type));
-	filter.attributes = list('at') as Attribute[];
+	filter.types = list('t').filter((type): type is CardType => isOneOf(CARD_TYPE_LIST, type));
+	filter.attributes = list('at').filter((value): value is Attribute =>
+		isOneOf(ATTRIBUTE_LIST, value)
+	);
 	filter.races = list('ra');
 	filter.traits = list('tr').filter((trait): trait is Trait =>
 		(TRAITS as readonly string[]).includes(trait)
 	);
-	filter.icons = list('ic') as Icon[];
-	filter.rarities = list('rr') as Rarity[];
+	filter.icons = list('ic').filter((value): value is Icon => isOneOf(ICON_LIST, value));
+	filter.rarities = list('rr').filter((value): value is Rarity => isOneOf(RARITY_LIST, value));
 	for (const [key, field] of Object.entries(NUMBERS)) {
 		filter[field] = list(key)
 			.map(Number)
@@ -86,6 +92,7 @@ export function paramsToFilter(params: Pick<URLSearchParams, 'get'>): Filter {
 	}
 	for (const [key, field] of Object.entries(RANGES)) filter[field] = textToRange(params.get(key));
 	const sort = params.get('o');
-	if (sort && (SORTS as readonly string[]).includes(sort)) filter.sort = sort as Sort;
+	const knownSort = SORTS.find((candidate) => candidate === sort);
+	if (knownSort) filter.sort = knownSort;
 	return filter;
 }

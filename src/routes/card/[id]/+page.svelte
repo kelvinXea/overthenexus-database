@@ -5,7 +5,9 @@
 	import { LANGS, type Card } from '#lib/data/types.ts';
 	import { allowedInMode } from '#lib/rules/mode.ts';
 	import { artVariants } from '#lib/rules/variants.ts';
+	import NotFound from '#lib/components/NotFound.svelte';
 	import { localName } from '#lib/ui/catalog.ts';
+	import { navigation } from '#lib/ui/navigation.ts';
 	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
 	import {
 		ATTRIBUTES,
@@ -32,6 +34,18 @@
 
 	const banlists = $derived(
 		card?.bl ? Object.entries(card.bl).sort(([first], [second]) => second.localeCompare(first)) : []
+	);
+	/** The name in the other languages, once each, tagged so screen readers pronounce them. */
+	const otherNames = $derived(
+		card
+			? LANGS.filter((lang) => lang !== prefs.lang)
+					.map((lang) => ({ lang, name: game.names[lang][card.i] ?? '' }))
+					.filter(
+						(other, position, all) =>
+							other.name !== nameOf(card) &&
+							all.findIndex((first) => first.name === other.name) === position
+					)
+			: []
 	);
 	const related = $derived(
 		(card?.rc ?? [])
@@ -70,7 +84,7 @@
 </script>
 
 <svelte:head>
-	{#if card}<title>{nameOf(card)} · {ui.shortTitle}</title>{/if}
+	<title>{card ? `${nameOf(card)} · ${ui.shortTitle}` : ui.title}</title>
 </svelte:head>
 
 {#snippet versionChips(cards: Card[])}
@@ -89,7 +103,7 @@
 	href="#/"
 	class="mb-4 inline-flex items-center gap-1 text-sm text-gold hover:underline"
 	onclick={(event) => {
-		if (history.length > 1) {
+		if (navigation.internal) {
 			event.preventDefault();
 			history.back();
 		}
@@ -99,7 +113,7 @@
 </a>
 
 {#if !card}
-	<p class="py-16 text-center text-muted">404</p>
+	<NotFound message={ui.cardNotFound} />
 {:else}
 	<article class="grid gap-6 md:grid-cols-[18rem_1fr]">
 		<div class="space-y-2">
@@ -117,13 +131,12 @@
 			<header>
 				<h1 class="text-2xl font-bold">{nameOf(card)}</h1>
 				<p class="mt-1 text-sm text-muted">
-					{LANGS.filter(
-						(lang) =>
-							lang !== prefs.lang && game.names[lang][card.i] !== game.names[prefs.lang][card.i]
-					)
-						.map((lang) => game.names[lang][card.i])
-						.filter((name, position, all) => all.indexOf(name) === position)
-						.join(' · ')}
+					{#each otherNames as other, position (other.lang)}
+						{#if position > 0}
+							·
+						{/if}
+						<span lang={other.lang}>{other.name}</span>
+					{/each}
 				</p>
 				{#if !allowedInMode(card, prefs.mode)}
 					<p class="mt-3 rounded-lg border border-turbo/50 bg-turbo/10 px-3 py-2 text-sm">
@@ -140,7 +153,8 @@
 			</dl>
 
 			<p class="rounded-lg border border-border bg-surface p-4 leading-relaxed whitespace-pre-line">
-				{data.texts[prefs.lang]?.[card.i] ?? '…'}
+				{data.texts[prefs.lang]?.[card.i] ??
+					(data.textsFailed.includes(prefs.lang) ? ui.textsError : '…')}
 			</p>
 
 			{#if variants}

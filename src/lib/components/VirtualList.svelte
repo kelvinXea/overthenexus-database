@@ -29,7 +29,12 @@
 
 <ul bind:this={container} class="relative" style="height:{items.length * rowHeight}px">
 	{#each visible as item, k (item.id)}
-		<li class="absolute inset-x-0" style="top:{(range[0] + k) * rowHeight}px;height:{rowHeight}px">
+		<li
+			class="absolute inset-x-0"
+			style="top:{(range[0] + k) * rowHeight}px;height:{rowHeight}px"
+			aria-setsize={items.length}
+			aria-posinset={range[0] + k + 1}
+		>
 			{@render row(item)}
 		</li>
 	{/each}
