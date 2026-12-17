@@ -89,6 +89,14 @@ test('decks are saved incomplete, listed in red, and reopened', async ({ page })
 	await page.getByRole('button', { name: /^(nuevo|new)$/i }).click();
 	await expect(mainDeck(page).getByRole('button')).toHaveCount(0);
 
+	// Unsaved changes: opening another deck and «New» both ask before discarding.
+	await search(page, 'Celtic Guardian');
+	await rowOf(page, 'Celtic Guardian').dblclick();
+	await page.getByRole('button', { name: /^(nuevo|new)$/i }).click();
+	await expect(mainDeck(page).getByRole('button')).toHaveCount(1);
+	await page.getByRole('button', { name: /^(descartar|discard)$/i }).click();
+	await expect(mainDeck(page).getByRole('button')).toHaveCount(0);
+
 	await page.getByRole('button', { name: /^(mis mazos|my decks)/i }).click();
 	const entry = page.getByRole('dialog').getByRole('button', { name: /^Prueba/ });
 	await expect(entry.locator('.text-frame-trap')).toHaveCount(1);

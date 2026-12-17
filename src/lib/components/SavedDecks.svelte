@@ -10,9 +10,20 @@
 
 	const ui = $derived(UI[uiLang(prefs.lang)]);
 	let deleting = $state<string | null>(null);
+	/** A deck waiting for the user to accept losing the unsaved changes. */
+	let pendingOpen = $state<string | null>(null);
+
+	function openDeck(id: string) {
+		deck.open(id);
+		pendingOpen = null;
+		open = false;
+	}
 
 	$effect(() => {
-		if (!open) deleting = null;
+		if (!open) {
+			deleting = null;
+			pendingOpen = null;
+		}
 	});
 </script>
 
@@ -31,8 +42,28 @@
 					{ui.close}
 				</Dialog.Close>
 			</div>
-			{#if deck.dirty}
-				<p class="border-b border-border px-4 py-2 text-xs text-muted">{ui.unsavedLost}</p>
+			{#if pendingOpen}
+				<div class="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
+					<p class="min-w-0 flex-1 text-sm">{ui.unsavedLost}</p>
+					<button
+						type="button"
+						class="chip border-frame-trap text-frame-trap"
+						onclick={() => {
+							if (pendingOpen) openDeck(pendingOpen);
+						}}
+					>
+						{ui.discard}
+					</button>
+					<button
+						type="button"
+						class="chip"
+						onclick={() => {
+							pendingOpen = null;
+						}}
+					>
+						{ui.cancel}
+					</button>
+				</div>
 			{/if}
 			<Dialog.Description class="sr-only">{ui.savedDecks}</Dialog.Description>
 			{#if deck.saved.length}
@@ -50,8 +81,8 @@
 								type="button"
 								class="min-w-0 flex-1 px-3 py-2.5 text-left hover:bg-surface"
 								onclick={() => {
-									deck.open(entry.id);
-									open = false;
+									if (deck.dirty && entry.id !== deck.activeId) pendingOpen = entry.id;
+									else openDeck(entry.id);
 								}}
 							>
 								<span

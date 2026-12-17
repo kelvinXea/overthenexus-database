@@ -30,6 +30,8 @@
 	let panelOpen = $state(false);
 	let dragged = $state<Card | null>(null);
 	let notice = $state('');
+	/** «New» was pressed with unsaved changes; the next press discards them. */
+	let confirmingNew = $state(false);
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 	$effect(() => {
@@ -199,12 +201,20 @@
 				</button>
 				<button
 					type="button"
-					class="chip"
+					class="chip {confirmingNew ? 'border-frame-trap text-frame-trap' : ''}"
+					onblur={() => {
+						confirmingNew = false;
+					}}
 					onclick={() => {
+						if (deck.dirty && !confirmingNew) {
+							confirmingNew = true;
+							return;
+						}
+						confirmingNew = false;
 						deck.create();
 					}}
 				>
-					{ui.newDeck}
+					{confirmingNew ? ui.discard : ui.newDeck}
 				</button>
 				<SavedDecks />
 				<button
