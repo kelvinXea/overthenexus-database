@@ -216,13 +216,6 @@
 			</p>
 		</div>
 
-		{#if prefs.dimUnowned}
-			<p class="mb-3 text-sm text-muted">
-				{ui.dimNote}
-				<a href="#/packs" class="text-signal hover:underline">{ui.managePacks} →</a>
-			</p>
-		{/if}
-
 		{#if active.length}
 			<ul class="mb-3 flex flex-wrap gap-1.5" aria-label={ui.filters}>
 				{#each active as filterChip (filterChip.id)}

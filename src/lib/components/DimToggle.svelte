@@ -14,7 +14,13 @@
 		{prefs.dimUnowned
 		? 'border-signal bg-signal/15 text-signal'
 		: 'border-border bg-surface text-muted hover:text-text'}"
-	onclick={() => (prefs.dimUnowned = !prefs.dimUnowned)}
+	onclick={() => {
+		prefs.dimUnowned = !prefs.dimUnowned;
+		if (prefs.dimUnowned && !prefs.dimNoteSeen) {
+			prefs.dimNoteSeen = true;
+			prefs.dimNoteOpen = true;
+		}
+	}}
 >
 	<svg
 		viewBox="0 0 16 16"

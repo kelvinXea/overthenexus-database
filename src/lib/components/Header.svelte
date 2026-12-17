@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { staticUrl } from '#lib/data/static.ts';
 	import { prefs } from '#lib/data/store.svelte.ts';
 	import { LANGS } from '#lib/data/types.ts';
 	import { LANG_NAMES, UI, uiLang } from '#lib/ui/strings.ts';
@@ -17,7 +18,14 @@
 >
 	<div class="mx-auto flex max-w-6xl items-center gap-1 px-2 py-2 sm:gap-4 sm:px-4">
 		<a href="#/" class="-my-0.5 mr-auto inline-flex min-h-11 min-w-11 items-center gap-3 text-text">
-			<span class="display text-xl font-bold sm:text-2xl">{ui.shortTitle}</span>
+			<img
+				src={staticUrl('logo_h80.png')}
+				srcset="{staticUrl('logo_h80.png')} 2x, {staticUrl('logo_h120.png')} 3x"
+				width="67"
+				height="40"
+				alt={ui.shortTitle}
+				class="h-9 w-auto sm:h-10"
+			/>
 			<span class="hidden truncate text-sm tracking-wide text-muted lg:inline">{ui.title}</span>
 		</a>
 		<nav class="flex shrink-0 gap-1 font-semibold">

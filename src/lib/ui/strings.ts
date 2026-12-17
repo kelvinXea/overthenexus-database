@@ -6,7 +6,7 @@ export type UiLang = 'es' | 'en';
 export const uiLang = (lang: Lang): UiLang => (lang === 'es' ? 'es' : 'en');
 
 const ES = {
-	title: 'Enciclopedia de Over the Nexus',
+	title: 'Base de datos de Over the Nexus',
 	shortTitle: 'OtN',
 	description:
 		"Buscador de las 4 305 cartas de Yu-Gi-Oh! 5D's World Championship 2011: Over the Nexus.",
@@ -24,6 +24,7 @@ const ES = {
 	filters: 'Filtros',
 	clear: 'Limpiar',
 	clearSearch: 'Borrar búsqueda',
+	close: 'Cerrar',
 	removeFilter: (name: string) => `Quitar ${name}`,
 	textsError: 'No se pudieron cargar los textos de las cartas.',
 	results: (count: number) => (count === 1 ? '1 carta' : `${count.toLocaleString('es')} cartas`),
@@ -100,7 +101,7 @@ const ES = {
 type Dictionary = typeof ES;
 
 const EN: Dictionary = {
-	title: 'Over the Nexus Card Encyclopedia',
+	title: 'Over the Nexus Card Database',
 	shortTitle: 'OtN',
 	description: "Search the 4,305 cards of Yu-Gi-Oh! 5D's World Championship 2011: Over the Nexus.",
 	searchLabel: 'Search',
@@ -116,6 +117,7 @@ const EN: Dictionary = {
 	filters: 'Filters',
 	clear: 'Clear',
 	clearSearch: 'Clear search',
+	close: 'Close',
 	removeFilter: (name: string) => `Remove ${name}`,
 	textsError: 'Could not load the card texts.',
 	results: (count: number) => (count === 1 ? '1 card' : `${count.toLocaleString('en')} cards`),

@@ -20,20 +20,22 @@ function initialLang(): Lang {
 	return (LANGS as readonly string[]).includes(browserLang) ? (browserLang as Lang) : 'en';
 }
 
-function readPrefs(): { lang: Lang; mode: Mode; dimUnowned: boolean } {
+function readPrefs(): { lang: Lang; mode: Mode; dimUnowned: boolean; dimNoteSeen: boolean } {
 	try {
 		const stored = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as {
 			lang?: unknown;
 			mode?: unknown;
 			dimUnowned?: unknown;
+			dimNoteSeen?: unknown;
 		};
 		return {
 			lang: LANGS.find((code) => code === stored.lang) ?? initialLang(),
 			mode: stored.mode === 'turbo' ? 'turbo' : 'normal',
-			dimUnowned: stored.dimUnowned === true
+			dimUnowned: stored.dimUnowned === true,
+			dimNoteSeen: stored.dimNoteSeen === true
 		};
 	} catch {
-		return { lang: initialLang(), mode: 'normal', dimUnowned: false };
+		return { lang: initialLang(), mode: 'normal', dimUnowned: false, dimNoteSeen: false };
 	}
 }
 
@@ -42,6 +44,9 @@ class Prefs {
 	mode = $state<Mode>('normal');
 	/** Greys out cards whose packs the player has not unlocked. */
 	dimUnowned = $state(false);
+	/** The dimming explanation is shown once, the first time the switch is turned on. */
+	dimNoteSeen = $state(false);
+	dimNoteOpen = $state(false);
 
 	#started = false;
 
@@ -52,11 +57,17 @@ class Prefs {
 		this.lang = stored.lang;
 		this.mode = stored.mode;
 		this.dimUnowned = stored.dimUnowned;
+		this.dimNoteSeen = stored.dimNoteSeen;
 		$effect.root(() => {
 			$effect(() => {
 				localStorage.setItem(
 					PREFS_KEY,
-					JSON.stringify({ lang: this.lang, mode: this.mode, dimUnowned: this.dimUnowned })
+					JSON.stringify({
+						lang: this.lang,
+						mode: this.mode,
+						dimUnowned: this.dimUnowned,
+						dimNoteSeen: this.dimNoteSeen
+					})
 				);
 			});
 		});

@@ -1,8 +1,9 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
 	import { afterNavigate } from '$app/navigation';
+	import DimNotice from '#lib/components/DimNotice.svelte';
 	import Header from '#lib/components/Header.svelte';
+	import { staticUrl } from '#lib/data/static.ts';
 	import { collection, data, prefs } from '#lib/data/store.svelte.ts';
 	import { navigation } from '#lib/ui/navigation.ts';
 	import { UI, uiLang } from '#lib/ui/strings.ts';
@@ -26,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={staticUrl('favicon.ico')} sizes="any" />
 	<meta name="description" content={ui.description} />
 </svelte:head>
 
@@ -48,6 +49,7 @@
 			{@render children()}
 		{/if}
 	</main>
+	<DimNotice />
 	<footer class="border-t border-border/70 px-4 py-6 text-xs leading-relaxed text-muted">
 		<p class="mx-auto max-w-6xl">{ui.notice}</p>
 	</footer>

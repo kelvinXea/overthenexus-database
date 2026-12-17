@@ -101,7 +101,7 @@ test('each page sets its own title and leaving a card restores it', async ({ pag
 	await expect(page).toHaveTitle(/packs/i);
 	await page.locator('header a[href="#/"]').first().click();
 	await expect(page).not.toHaveTitle(cardTitle);
-	await expect(page).toHaveTitle(/(enciclopedia|encyclopedia)/i);
+	await expect(page).toHaveTitle(/(base de datos|database)/i);
 });
 
 test('missing cards and pages show a way back to the search', async ({ page }) => {
@@ -207,12 +207,27 @@ test('the empty state offers to clear the search and the filters', async ({ page
 	await expect(page.getByRole('searchbox')).toHaveValue('');
 });
 
-test('the dimming switch explains itself and links to the packs page', async ({ page }) => {
+test('the dimming explanation shows once, with a link to the packs page', async ({ page }) => {
 	await page.goto('/');
-	const note = page.getByRole('link', { name: /(gestionar packs|manage packs)/i });
+	const note = page.getByRole('status').filter({ hasText: /(gestionar packs|manage packs)/i });
 	await expect(note).toHaveCount(0);
 	await page.getByRole('switch').click();
-	await note.click();
+	await expect(note).toBeVisible();
+	await note.getByRole('button', { name: /^(cerrar|close)$/i }).click();
+	await expect(note).toHaveCount(0);
+	await page.getByRole('switch').click();
+	await page.getByRole('switch').click();
+	await expect(note).toHaveCount(0);
+	await page.reload();
+	await page.getByRole('switch').click();
+	await page.getByRole('switch').click();
+	await expect(note).toHaveCount(0);
+});
+
+test('the dimming explanation links to the packs page', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('switch').click();
+	await page.getByRole('link', { name: /(gestionar packs|manage packs)/i }).click();
 	await expect(page).toHaveURL(/#\/packs/);
 });
 
