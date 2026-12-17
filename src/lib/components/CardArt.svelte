@@ -24,7 +24,7 @@
 </script>
 
 <div
-	class="aspect-square shrink-0 overflow-hidden rounded-md bg-surface-2 bg-no-repeat {className}"
+	class="aspect-square shrink-0 overflow-hidden rounded-sm bg-surface-2 bg-no-repeat {className}"
 	{style}
 	aria-hidden="true"
 ></div>

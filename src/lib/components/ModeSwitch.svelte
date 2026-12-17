@@ -8,7 +8,7 @@
 </script>
 
 <div
-	class="inline-flex shrink-0 rounded-full border border-border bg-surface p-0.5"
+	class="inline-flex shrink-0 rounded-sm border border-border bg-surface p-0.5"
 	role="group"
 	aria-label={ui.modeLabel}
 >
@@ -17,11 +17,11 @@
 			type="button"
 			aria-pressed={prefs.mode === mode}
 			title={mode === 'normal' ? ui.modeHelpNormal : ui.modeHelpTurbo}
-			class="min-h-9 rounded-full px-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-3
+			class="min-h-9 rounded-sm px-1.5 text-sm font-semibold whitespace-nowrap transition-colors sm:px-3 sm:display sm:text-base
 				{prefs.mode === mode
 				? mode === 'turbo'
 					? 'bg-turbo text-background'
-					: 'bg-gold text-background'
+					: 'bg-text text-background'
 				: 'text-muted hover:text-text'}"
 			onclick={() => (prefs.mode = mode)}
 		>

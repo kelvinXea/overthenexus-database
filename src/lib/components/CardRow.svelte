@@ -34,16 +34,15 @@
 
 <a
 	href="#/card/{card.id}"
-	class="flex h-full items-center gap-3 rounded-lg px-2 transition-colors hover:bg-surface {dimmed
+	class="group flex h-full items-center gap-3 rounded-sm px-2 transition-colors hover:bg-surface {dimmed
 		? 'opacity-40 grayscale'
 		: ''}"
 >
-	<div class="relative">
-		<CardArt {card} class="size-12" />
-		<span
-			class="absolute right-1 -bottom-0.5 left-1 h-1 rounded-full {frameColor(card)}"
-			aria-hidden="true"
-		></span>
+	<div
+		class="flex shrink-0 transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:-rotate-3"
+	>
+		<span class="w-[3px] rounded-l-sm {frameColor(card)}" aria-hidden="true"></span>
+		<CardArt {card} class="size-12 rounded-l-none" />
 	</div>
 	<div class="min-w-0 flex-1">
 		<div class="truncate font-medium">{name}</div>
@@ -58,9 +57,9 @@
 		</div>
 	</div>
 	{#if stats}
-		<div class="hidden shrink-0 items-baseline gap-4 text-sm tabular-nums sm:flex">
-			<span class="w-8 text-right text-muted">{level}</span>
-			<span class="w-24 text-right font-medium">{stats}</span>
+		<div class="hidden shrink-0 items-baseline gap-4 tabular-nums sm:flex">
+			<span class="w-10 text-right display text-xl font-semibold text-muted">{level}</span>
+			<span class="w-32 text-right display text-2xl font-bold">{stats}</span>
 		</div>
 	{/if}
 	{#if isSpeedSpell(card)}

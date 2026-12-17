@@ -122,7 +122,7 @@
 				<div class="mb-4 flex items-center justify-between">
 					<h2 class="font-semibold">{ui.filters}</h2>
 					{#if activeCount}
-						<button type="button" class="text-sm text-gold hover:underline" onclick={clear}>
+						<button type="button" class="text-sm text-signal hover:underline" onclick={clear}>
 							{ui.clear}
 						</button>
 					{/if}
@@ -134,7 +134,7 @@
 
 	<section aria-label={ui.searchLabel}>
 		<p class="sr-only" aria-live="polite">{announced}</p>
-		<div class="sticky top-[3.4rem] z-20 -mx-4 bg-background/95 px-4 pt-1 pb-3 backdrop-blur">
+		<div class="sticky top-[3.9rem] z-20 -mx-4 bg-background/95 px-4 pt-1 pb-3 backdrop-blur">
 			<div class="flex gap-2">
 				<div class="relative min-w-0 flex-1">
 					<input
@@ -169,7 +169,9 @@
 				</div>
 				<Dialog.Root bind:open={panelOpen}>
 					<Dialog.Trigger
-						class="chip shrink-0 lg:hidden {activeCount ? 'border-gold bg-gold/15 text-text' : ''}"
+						class="chip shrink-0 lg:hidden {activeCount
+							? 'border-signal bg-signal/15 text-text'
+							: ''}"
 					>
 						{ui.filters}{activeCount ? ` · ${activeCount}` : ''}
 					</Dialog.Trigger>
@@ -182,7 +184,7 @@
 								<Dialog.Title class="font-semibold">{ui.filters}</Dialog.Title>
 								<button
 									type="button"
-									class="-my-2 -mr-3 min-h-11 px-3 text-sm text-gold disabled:opacity-40"
+									class="-my-2 -mr-3 min-h-11 px-3 text-sm text-signal disabled:opacity-40"
 									disabled={!activeCount}
 									onclick={clear}
 								>
@@ -194,7 +196,7 @@
 							</div>
 							<div class="border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
 								<Dialog.Close
-									class="min-h-11 w-full rounded-lg bg-gold font-semibold text-background"
+									class="min-h-11 w-full rounded-sm bg-signal font-semibold text-background"
 								>
 									{ui.showResults(results.length)}
 								</Dialog.Close>
@@ -217,7 +219,7 @@
 		{#if prefs.dimUnowned}
 			<p class="mb-3 text-sm text-muted">
 				{ui.dimNote}
-				<a href="#/packs" class="text-gold hover:underline">{ui.managePacks} →</a>
+				<a href="#/packs" class="text-signal hover:underline">{ui.managePacks} →</a>
 			</p>
 		{/if}
 

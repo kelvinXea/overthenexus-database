@@ -94,7 +94,7 @@
 	<Tooltip.Portal>
 		<Tooltip.Content
 			sideOffset={6}
-			class="z-50 rounded-md border border-border bg-surface-2 px-2 py-1 text-xs text-text shadow-lg"
+			class="z-50 rounded-sm border border-border bg-surface-2 px-2 py-1 text-xs text-text shadow-lg"
 		>
 			{name}
 		</Tooltip.Content>

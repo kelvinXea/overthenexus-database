@@ -11,7 +11,7 @@
 	<p class="text-lg">{message}</p>
 	<a
 		href="#/"
-		class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-gold px-4 font-semibold text-background"
+		class="mt-4 inline-flex min-h-11 items-center rounded-sm bg-signal px-4 font-semibold text-background"
 	>
 		{ui.toSearch}
 	</a>

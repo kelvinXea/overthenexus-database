@@ -73,9 +73,12 @@
 			rows.push([ui.race, localName(game.catalogs.races[card.ra], prefs.lang) ?? card.ra]);
 		if (card.t === 'M') rows.push([ui.monsterClass, monsterClass(card, uiLanguage)]);
 		if (card.lv) rows.push([ui.level, '★'.repeat(card.lv) + ` ${card.lv}`]);
-		if (card.t === 'M')
-			rows.push([`${ui.atk} / ${ui.def}`, `${card.atk ?? '?'} / ${card.def ?? '?'}`]);
 		if (card.rr) rows.push([ui.rarity, RARITIES[uiLanguage][card.rr]]);
+		return rows;
+	});
+	const meta = $derived.by(() => {
+		if (!card) return [];
+		const rows: [string, string][] = [];
 		if (card.pw) rows.push([ui.password, card.pw]);
 		if (card.dp) rows.push([ui.dpPrice, String(card.dp)]);
 		if (card.sc !== undefined) rows.push([ui.score, String(card.sc)]);
@@ -101,7 +104,7 @@
 
 <a
 	href="#/"
-	class="mb-4 inline-flex items-center gap-1 text-sm text-gold hover:underline"
+	class="mb-4 inline-flex items-center gap-1 text-sm text-signal hover:underline"
 	onclick={(event) => {
 		if (navigation.internal) {
 			event.preventDefault();
@@ -115,22 +118,68 @@
 {#if !card}
 	<NotFound message={ui.cardNotFound} />
 {:else}
-	<article class="grid gap-6 md:grid-cols-[18rem_1fr]">
-		<div class="space-y-2">
-			<div class="relative overflow-hidden rounded-xl border border-border">
-				<CardArt {card} size="l" class="w-full rounded-none" />
-				<span class="absolute inset-x-0 bottom-0 h-1.5 {frameColor(card)}" aria-hidden="true"
-				></span>
+	<article class="grid gap-1.5 md:grid-cols-[minmax(0,30rem)_6px_minmax(0,1fr)] md:gap-0">
+		<section class="space-y-5 rounded-sm border border-border bg-surface p-5 md:rounded-r-none">
+			<div class="grid grid-cols-[minmax(0,13rem)_1fr] gap-5 max-sm:grid-cols-1">
+				<div class="space-y-2">
+					<div class="relative overflow-hidden rounded-sm border border-border">
+						<CardArt {card} size="l" class="w-full rounded-none" />
+						<span class="absolute inset-x-0 bottom-0 h-1.5 {frameColor(card)}" aria-hidden="true"
+						></span>
+					</div>
+					<p class="text-xs text-muted">
+						{card.img ? (card.img[2] ? ui.approxArt : '') : ui.noArt}
+					</p>
+				</div>
+				<dl class="grid content-start gap-y-3.5 text-sm">
+					{#each details as [label, value] (label)}
+						<div>
+							<dt class="mb-1 text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
+								{label}
+							</dt>
+							<dd>{value}</dd>
+						</div>
+					{/each}
+				</dl>
 			</div>
-			<p class="text-xs text-muted">
-				{card.img ? (card.img[2] ? ui.approxArt : '') : ui.noArt}
+			{#if card.t === 'M'}
+				<div class="flex gap-8 border-t border-border pt-4">
+					<div>
+						<div class="mb-1 text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
+							{ui.atk}
+						</div>
+						<div class="display text-5xl leading-none font-bold tabular-nums">
+							{card.atk ?? '?'}
+						</div>
+					</div>
+					<div>
+						<div class="mb-1 text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
+							{ui.def}
+						</div>
+						<div class="display text-5xl leading-none font-bold text-muted tabular-nums">
+							{card.def ?? '?'}
+						</div>
+					</div>
+				</div>
+			{/if}
+			<p
+				class="flex flex-wrap gap-x-5 gap-y-1 border-t border-border pt-4 font-mono text-xs text-muted"
+			>
+				{#each meta as [label, value] (label)}
+					<span>{label} {value}</span>
+				{/each}
+				<span>#{card.id} · {LANG_NAMES[prefs.lang]}</span>
 			</p>
-		</div>
+		</section>
 
-		<div class="min-w-0 space-y-5">
+		<div class="hidden bg-border md:block" aria-hidden="true"></div>
+
+		<section
+			class="min-w-0 space-y-5 rounded-sm border border-border bg-surface p-5 md:rounded-l-none"
+		>
 			<header>
-				<h1 class="text-2xl font-bold">{nameOf(card)}</h1>
-				<p class="mt-1 text-sm text-muted">
+				<h1 class="display text-4xl leading-none font-bold">{nameOf(card)}</h1>
+				<p class="mt-2.5 font-mono text-xs leading-relaxed text-muted">
 					{#each otherNames as other, position (other.lang)}
 						{#if position > 0}
 							·
@@ -139,38 +188,34 @@
 					{/each}
 				</p>
 				{#if !allowedInMode(card, prefs.mode)}
-					<p class="mt-3 rounded-lg border border-turbo/50 bg-turbo/10 px-3 py-2 text-sm">
+					<p class="mt-3 rounded-sm border border-turbo/50 bg-turbo/10 px-3 py-2 text-sm">
 						{ui.notInMode}
 					</p>
 				{/if}
 			</header>
 
-			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-				{#each details as [label, value] (label)}
-					<dt class="text-muted">{label}</dt>
-					<dd>{value}</dd>
-				{/each}
-			</dl>
-
-			<p class="rounded-lg border border-border bg-surface p-4 leading-relaxed whitespace-pre-line">
-				{data.texts[prefs.lang]?.[card.i] ??
-					(data.textsFailed.includes(prefs.lang) ? ui.textsError : '…')}
-			</p>
+			<div class="flex rounded-sm bg-surface-2">
+				<span class="w-1 shrink-0 rounded-l-sm {frameColor(card)}" aria-hidden="true"></span>
+				<p class="p-5 font-serif text-base leading-relaxed whitespace-pre-line">
+					{data.texts[prefs.lang]?.[card.i] ??
+						(data.textsFailed.includes(prefs.lang) ? ui.textsError : '…')}
+				</p>
+			</div>
 
 			{#if variants}
 				{#if isOriginal}
 					<section>
-						<h2 class="mb-2 font-semibold">{ui.altArts}</h2>
+						<h2 class="mb-2 display text-lg font-semibold">{ui.altArts}</h2>
 						{@render versionChips(variants.alternates)}
 					</section>
 				{:else}
 					<section>
-						<h2 class="mb-2 font-semibold">{ui.originalCard}</h2>
+						<h2 class="mb-2 display text-lg font-semibold">{ui.originalCard}</h2>
 						{@render versionChips([variants.original])}
 					</section>
 					{#if otherAlternates.length}
 						<section>
-							<h2 class="mb-2 font-semibold">{ui.otherAltArts}</h2>
+							<h2 class="mb-2 display text-lg font-semibold">{ui.otherAltArts}</h2>
 							{@render versionChips(otherAlternates)}
 						</section>
 					{/if}
@@ -179,7 +224,7 @@
 
 			{#if packsOnly.length || card.sd?.length}
 				<section>
-					<h2 class="mb-2 font-semibold">{ui.whereToGet}</h2>
+					<h2 class="mb-2 display text-lg font-semibold">{ui.whereToGet}</h2>
 					<div class="flex flex-wrap gap-1.5">
 						{#each packsOnly as pack (pack)}
 							<a class="chip" href="#/?pk={pack}">{packName(pack)}</a>
@@ -193,10 +238,10 @@
 
 			{#if banlists.length}
 				<section>
-					<h2 class="mb-2 font-semibold">{ui.banlist}</h2>
+					<h2 class="mb-2 display text-lg font-semibold">{ui.banlist}</h2>
 					<ul class="flex flex-wrap gap-1.5 text-sm">
 						{#each banlists as [date, status] (date)}
-							<li class="rounded-md border border-border px-2 py-1">
+							<li class="rounded-sm border border-border px-2 py-1">
 								<span class="text-muted">{date}</span>
 								{ui.banStatus[status]}
 							</li>
@@ -207,7 +252,7 @@
 
 			{#if related.length}
 				<section>
-					<h2 class="mb-2 font-semibold">{ui.related}</h2>
+					<h2 class="mb-2 display text-lg font-semibold">{ui.related}</h2>
 					<div class="flex flex-wrap gap-1.5">
 						{#each related as other (other.id)}
 							<a class="chip" href="#/card/{other.id}">{nameOf(other)}</a>
@@ -215,8 +260,6 @@
 					</div>
 				</section>
 			{/if}
-
-			<p class="text-xs text-muted">#{card.id} · {LANG_NAMES[prefs.lang]}</p>
-		</div>
+		</section>
 	</article>
 {/if}

@@ -62,16 +62,16 @@
 <div class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
-			<h1 class="text-2xl font-bold">{ui.packsTitle}</h1>
+			<h1 class="display text-4xl leading-none font-bold">{ui.packsTitle}</h1>
 		</div>
 		<div class="w-full max-w-xs min-w-60 flex-1">
 			<div class="mb-1.5 flex justify-between text-sm text-muted">
 				<span>{ui.unlocked}</span>
 				<strong class="text-text">{ownedCount} / {packs.length}</strong>
 			</div>
-			<div class="h-2 overflow-hidden rounded bg-surface-2" aria-hidden="true">
+			<div class="h-2 overflow-hidden rounded-sm bg-surface-2" aria-hidden="true">
 				<div
-					class="h-full bg-gold"
+					class="h-full bg-signal"
 					style:width="{packs.length ? (ownedCount / packs.length) * 100 : 0}%"
 				></div>
 			</div>
@@ -87,7 +87,7 @@
 			bind:value={query}
 		/>
 		<label class="flex min-h-11 items-center gap-2 text-sm text-muted">
-			<input type="checkbox" class="size-4.5 accent-gold" bind:checked={hideOwned} />
+			<input type="checkbox" class="size-4.5 accent-signal" bind:checked={hideOwned} />
 			{ui.hideOwned}
 		</label>
 	</div>
@@ -118,8 +118,8 @@
 			{@const sentence = unlock?.text[uiLanguage] ?? ''}
 			{@const folded = sentence.length > LONG_TEXT && !expanded.includes(pack.pack)}
 			<li
-				class="relative flex gap-3.5 rounded-xl border p-3.5 transition-colors hover:border-muted
-					{owned ? 'border-emerald-700/70 bg-emerald-950/30' : 'border-border bg-surface'}"
+				class="relative flex gap-3.5 rounded-sm border p-3.5 transition-colors hover:border-muted
+					{owned ? 'border-signal/70 bg-signal/10' : 'border-border bg-surface'}"
 			>
 				{#if pack.cover}
 					<img
@@ -138,7 +138,7 @@
 						<div class="min-w-0 flex-1">
 							<a
 								href="#/?pk={pack.pack}"
-								class="leading-tight font-bold after:absolute after:inset-0 after:rounded-xl hover:text-gold"
+								class="display text-lg leading-tight font-semibold after:absolute after:inset-0 after:rounded-sm hover:text-signal"
 							>
 								{name}
 							</a>
@@ -152,7 +152,7 @@
 						>
 							<input
 								type="checkbox"
-								class="size-5.5 accent-gold disabled:opacity-60"
+								class="size-5.5 accent-signal disabled:opacity-60"
 								aria-label="{ui.haveIt}: {name}"
 								checked={owned}
 								disabled={automatic.has(pack.pack)}
@@ -164,7 +164,7 @@
 					</div>
 					{#if unlock}
 						<span
-							class="w-fit rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-gold"
+							class="w-fit rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold text-signal"
 						>
 							{ui.unlockGroups[unlockGroup(unlock.type)]}
 						</span>

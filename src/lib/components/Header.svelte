@@ -9,21 +9,18 @@
 	const ui = $derived(UI[uiLang(prefs.lang)]);
 	const onPacks = $derived(page.route.id === '/packs');
 	const linkClass = (current: boolean) =>
-		`rounded-full px-2 py-1.5 transition-colors sm:px-2.5 ${current ? 'bg-surface-2 text-text' : 'text-muted hover:text-text'}`;
+		`rounded-sm px-1.5 py-1.5 text-sm transition-colors sm:display sm:px-3 sm:text-lg ${current ? 'bg-text text-background' : 'text-muted hover:text-text'}`;
 </script>
 
 <header
 	class="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75"
 >
-	<div class="mx-auto flex max-w-6xl items-center gap-1 px-3 py-2 sm:gap-4 sm:px-4">
-		<a
-			href="#/"
-			class="-my-0.5 mr-auto inline-flex min-h-11 min-w-11 shrink-0 items-center text-base font-bold tracking-tight text-gold sm:text-lg"
-		>
-			<span class="hidden sm:inline">{ui.title}</span>
-			<span class="sm:hidden">{ui.shortTitle}</span>
+	<div class="mx-auto flex max-w-6xl items-center gap-1 px-2 py-2 sm:gap-4 sm:px-4">
+		<a href="#/" class="-my-0.5 mr-auto inline-flex min-h-11 min-w-11 items-center gap-3 text-text">
+			<span class="display text-xl font-bold sm:text-2xl">{ui.shortTitle}</span>
+			<span class="hidden truncate text-sm tracking-wide text-muted lg:inline">{ui.title}</span>
 		</a>
-		<nav class="flex shrink-0 gap-1 text-sm font-semibold">
+		<nav class="flex shrink-0 gap-1 font-semibold">
 			<a
 				href="#/"
 				aria-current={onPacks ? undefined : 'page'}
@@ -41,7 +38,7 @@
 		</div>
 		<!-- On phones the select is invisible over a short language code. -->
 		<label
-			class="relative shrink-0 rounded-lg text-sm has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-gold sm:has-[select:focus-visible]:outline-0"
+			class="relative shrink-0 rounded-sm text-sm has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-signal sm:has-[select:focus-visible]:outline-0"
 			title={ui.cardLang}
 		>
 			<span class="sr-only">{ui.cardLang}</span>
@@ -62,7 +59,7 @@
 		</label>
 	</div>
 	<div
-		class="h-0.5 transition-colors {prefs.mode === 'turbo' ? 'bg-turbo' : 'bg-gold-dark'}"
+		class="ruler transition-colors {prefs.mode === 'turbo' ? 'text-turbo' : 'text-signal'}"
 		aria-hidden="true"
 	></div>
 </header>

@@ -1,28 +1,39 @@
 @import 'tailwindcss';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource-variable/source-serif-4/wght.css';
 
-/* Own palette: night-blue background, gold accent, frame colours per card type. */
+/* Own palette: asphalt background, signal-orange accent, canonical frame colours per card type. */
 @theme {
+	--font-display: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
 	--font-sans:
-		'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans JP', 'Noto Sans KR', sans-serif;
+		'IBM Plex Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans JP', 'Noto Sans KR',
+		sans-serif;
+	--font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace;
+	--font-serif: 'Source Serif 4 Variable', Georgia, 'Noto Serif', serif;
 
-	--color-background: oklch(0.17 0.02 265);
-	--color-surface: oklch(0.22 0.025 265);
-	--color-surface-2: oklch(0.27 0.03 265);
-	--color-border: oklch(0.34 0.03 265);
-	--color-text: oklch(0.95 0.01 265);
-	--color-muted: oklch(0.72 0.02 265);
-	--color-gold: oklch(0.82 0.14 85);
-	--color-gold-dark: oklch(0.62 0.13 80);
+	--color-background: #0d1016;
+	--color-surface: #161b24;
+	--color-surface-2: #1e2532;
+	--color-border: #2a3140;
+	--color-text: #ece8df;
+	--color-muted: #9aa3b2;
+	--color-signal: #ff5a1f;
+	--color-signal-dark: #b8400f;
 	--color-turbo: oklch(0.72 0.17 230);
 
-	--color-frame-normal: oklch(0.8 0.12 90);
-	--color-frame-effect: oklch(0.68 0.15 55);
-	--color-frame-fusion: oklch(0.58 0.16 310);
-	--color-frame-synchro: oklch(0.92 0.01 265);
-	--color-frame-ritual: oklch(0.6 0.13 250);
-	--color-frame-token: oklch(0.7 0.02 265);
-	--color-frame-spell: oklch(0.62 0.12 175);
-	--color-frame-trap: oklch(0.58 0.16 350);
+	--color-frame-normal: #d9b25c;
+	--color-frame-effect: #c8642a;
+	--color-frame-fusion: #7d4ea3;
+	--color-frame-synchro: #e9edf2;
+	--color-frame-ritual: #4a6fb5;
+	--color-frame-token: #8b93a1;
+	--color-frame-spell: #1d9a7e;
+	--color-frame-trap: #b0306e;
 }
 
 @layer base {
@@ -34,34 +45,34 @@
 		@apply bg-background font-sans text-text antialiased;
 	}
 	:focus-visible {
-		@apply outline-2 outline-offset-2 outline-gold;
+		@apply outline-2 outline-offset-2 outline-signal;
 	}
 }
 
 @utility chip {
 	@apply inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-surface px-3 text-sm text-muted transition-colors select-none hover:border-muted;
 	&[aria-pressed='true'] {
-		@apply border-gold bg-gold/15 text-text;
+		@apply border-signal bg-signal/15 text-text;
 	}
 }
 
 @utility field {
-	@apply min-h-10 rounded-lg border border-border bg-surface px-3 text-text placeholder:text-muted/70 focus:border-gold;
+	@apply min-h-10 rounded-sm border border-border bg-surface px-3 text-text placeholder:text-muted focus:border-signal;
 }
 
 @utility menu {
-	@apply z-[60] max-h-64 overflow-y-auto rounded-lg border border-border bg-surface-2 py-1 shadow-lg;
+	@apply z-[60] max-h-64 overflow-y-auto rounded-sm border border-border bg-surface-2 py-1 shadow-lg;
 }
 
 @utility menu-item {
-	@apply flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3 text-sm data-highlighted:bg-surface data-selected:text-gold;
+	@apply flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3 text-sm data-highlighted:bg-surface data-selected:text-signal;
 }
 
 @utility icon-button {
 	@apply min-w-11;
-	@apply inline-flex h-11 items-center justify-center rounded-lg border border-border bg-surface transition-colors hover:border-muted;
+	@apply inline-flex h-11 items-center justify-center rounded-sm border border-border bg-surface transition-colors hover:border-muted;
 	&[aria-pressed='true'] {
-		@apply border-gold bg-gold/15;
+		@apply border-text bg-surface-2 ring-1 ring-text;
 	}
 	&[aria-pressed='false'] img {
 		@apply opacity-60;
@@ -70,4 +81,17 @@
 
 @utility pixelated {
 	image-rendering: pixelated;
+}
+
+/* Condensed headings, numbers and the logo. */
+@utility display {
+	@apply font-display tracking-[0.04em] uppercase;
+}
+
+/* Speed-dial ruler under the header; takes the colour of the text. */
+@utility ruler {
+	height: 3px;
+	background:
+		repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 24px),
+		linear-gradient(currentColor, currentColor) bottom / 100% 1px no-repeat;
 }
