@@ -6,7 +6,7 @@
 	import { ATTRIBUTES, CARD_TYPES, ICONS, UI, uiLang } from '#lib/ui/strings.ts';
 	import { localName } from '#lib/ui/catalog.ts';
 	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
-	import CardArt from './CardArt.svelte';
+	import { CARD_IMAGE_SIZE, cardImageUrl } from '#lib/ui/card_image.ts';
 
 	let { card }: { card: Card } = $props();
 
@@ -30,6 +30,9 @@
 					.filter(Boolean)
 					.join(' · ')
 	);
+	let failedUrl = $state('');
+	const imageUrl = $derived(cardImageUrl(card.id, prefs.lang, 'list'));
+	const imageMissing = $derived(failedUrl === imageUrl);
 </script>
 
 <a
@@ -39,10 +42,23 @@
 		: ''}"
 >
 	<div
-		class="flex shrink-0 transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:-rotate-3"
+		class="flex w-[51px] shrink-0 justify-center transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:-rotate-3"
 	>
-		<span class="w-[3px] rounded-l-sm {frameColor(card)}" aria-hidden="true"></span>
-		<CardArt {card} class="size-12 rounded-l-none" />
+		{#if imageMissing}
+			<span class="w-[3px] rounded-l-sm {frameColor(card)}" aria-hidden="true"></span>
+			<span class="h-15 w-[41px] rounded-r-[2px] bg-surface-2" aria-hidden="true"></span>
+		{:else}
+			<img
+				src={imageUrl}
+				alt=""
+				width={CARD_IMAGE_SIZE.list.width}
+				height={CARD_IMAGE_SIZE.list.height}
+				loading="lazy"
+				decoding="async"
+				class="h-15 w-auto rounded-[2px]"
+				onerror={() => (failedUrl = imageUrl)}
+			/>
+		{/if}
 	</div>
 	<div class="min-w-0 flex-1">
 		<div class="truncate font-medium">{name}</div>

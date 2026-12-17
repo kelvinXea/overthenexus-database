@@ -4,7 +4,6 @@ import { normalize } from '#lib/search/normalize.ts';
 import type { TextIndex } from '#lib/search/filters.ts';
 import {
 	LANGS,
-	type ArtInfo,
 	type Card,
 	type Catalogs,
 	type Lang,
@@ -123,9 +122,6 @@ export interface GameData {
 	names: Record<Lang, string[]>;
 	catalogs: Catalogs;
 	packs: Pack[];
-	art: ArtInfo;
-	/** Rows of each art sheet (the last one may have fewer). */
-	sheetRows: number[];
 	normalizedNames: string[];
 }
 
@@ -154,26 +150,18 @@ class DataStore {
 		if (this.game) return;
 		try {
 			const [cardsFile, names, catalogs, packs] = await Promise.all([
-				fetchJson<{ art: ArtInfo; cards: RawCard[] }>('data/cards.json'),
+				fetchJson<{ cards: RawCard[] }>('data/cards.json'),
 				fetchJson<Record<Lang, string[]>>('data/names.json'),
 				fetchJson<Catalogs>('data/catalogs.json'),
 				fetchJson<Pack[]>('data/packs.json')
 			]);
 			const cards: Card[] = cardsFile.cards.map((raw, row) => ({ ...raw, i: row }));
-			const cellsPerSheet: number[] = [];
-			for (const card of cards)
-				if (card.img)
-					cellsPerSheet[card.img[0]] = Math.max(cellsPerSheet[card.img[0]] ?? 0, card.img[1] + 1);
 			this.game = {
 				cards,
 				byId: new Map(cards.map((card) => [card.id, card])),
 				names,
 				catalogs,
 				packs,
-				art: cardsFile.art,
-				sheetRows: Array.from(cellsPerSheet, (count: number | undefined) =>
-					Math.ceil((count ?? 1) / cardsFile.art.per_row)
-				),
 				normalizedNames: cards.map(
 					(_, row) => ' ' + LANGS.map((lang) => normalize(names[lang][row])).join(' | ')
 				)

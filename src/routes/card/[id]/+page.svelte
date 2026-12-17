@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import CardArt from '#lib/components/CardArt.svelte';
+	import CardImage from '#lib/components/CardImage.svelte';
 	import { data, prefs } from '#lib/data/store.svelte.ts';
 	import { LANGS, type Card } from '#lib/data/types.ts';
 	import { allowedInMode } from '#lib/rules/mode.ts';
 	import { artVariants } from '#lib/rules/variants.ts';
 	import NotFound from '#lib/components/NotFound.svelte';
+	import { CARD_IMAGE_SIZE, cardImageUrl } from '#lib/ui/card_image.ts';
 	import { localName } from '#lib/ui/catalog.ts';
 	import { navigation } from '#lib/ui/navigation.ts';
 	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
@@ -94,7 +95,13 @@
 	<div class="flex flex-wrap gap-1.5">
 		{#each cards as version (version.id)}
 			<a class="chip pl-1" href="#/card/{version.id}">
-				<CardArt card={version} class="size-7 rounded-full" />
+				<img
+					src={cardImageUrl(version.id, prefs.lang, 'list')}
+					alt=""
+					width={CARD_IMAGE_SIZE.list.width}
+					height={CARD_IMAGE_SIZE.list.height}
+					class="h-8 w-auto rounded-[2px]"
+				/>
 				{nameOf(version)}
 				<span class="text-xs text-muted">#{version.id}</span>
 			</a>
@@ -121,15 +128,10 @@
 	<article class="grid gap-1.5 md:grid-cols-[minmax(0,30rem)_6px_minmax(0,1fr)] md:gap-0">
 		<section class="space-y-5 rounded-sm border border-border bg-surface p-5 md:rounded-r-none">
 			<div class="grid grid-cols-[minmax(0,13rem)_1fr] gap-5 max-sm:grid-cols-1">
-				<div class="space-y-2">
-					<div class="relative overflow-hidden rounded-sm border border-border">
-						<CardArt {card} size="l" class="w-full rounded-none" />
-						<span class="absolute inset-x-0 bottom-0 h-1.5 {frameColor(card)}" aria-hidden="true"
-						></span>
+				<div>
+					<div class="overflow-hidden rounded-sm border border-border">
+						<CardImage {card} name={nameOf(card) ?? ''} />
 					</div>
-					<p class="text-xs text-muted">
-						{card.img ? (card.img[2] ? ui.approxArt : '') : ui.noArt}
-					</p>
 				</div>
 				<dl class="grid content-start gap-y-3.5 text-sm">
 					{#each details as [label, value] (label)}

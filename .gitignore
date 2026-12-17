@@ -38,3 +38,6 @@ web-data.tar.gz
 /.tools/
 # Local agent instructions (private paths and links)
 /CLAUDE.md
+/static/cards/
+/static/thumbs/
+/static/list/
