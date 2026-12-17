@@ -3,9 +3,10 @@
 	import type { Card } from '#lib/data/types.ts';
 	import { isSpeedSpell } from '#lib/rules/mode.ts';
 	import { isUnavailable } from '#lib/rules/unlock.ts';
-	import { ATTRIBUTES, CARD_TYPES, ICONS, UI, uiLang } from '#lib/ui/strings.ts';
+	import { UI, uiLang } from '#lib/ui/strings.ts';
+	import { cardSummary } from '#lib/ui/card_summary.ts';
 	import { localName } from '#lib/ui/catalog.ts';
-	import { frameColor, monsterClass } from '#lib/ui/frame.ts';
+	import { frameColor } from '#lib/ui/frame.ts';
 	import { CARD_IMAGE_SIZE, cardImageUrl } from '#lib/ui/card_image.ts';
 
 	let { card }: { card: Card } = $props();
@@ -21,15 +22,7 @@
 	);
 	const level = $derived(card.t === 'M' && card.lv ? `★${card.lv}` : '');
 	const stats = $derived(card.t === 'M' ? `${card.atk ?? '?'} / ${card.def ?? '?'}` : '');
-	const summary = $derived(
-		card.t === 'M'
-			? [card.at ? ATTRIBUTES[uiLanguage][card.at] : '', race, monsterClass(card, uiLanguage)]
-					.filter(Boolean)
-					.join(' · ')
-			: [CARD_TYPES[uiLanguage][card.t], card.ic ? ICONS[uiLanguage][card.ic] : '']
-					.filter(Boolean)
-					.join(' · ')
-	);
+	const summary = $derived(cardSummary(card, uiLanguage, race));
 	let failedUrl = $state('');
 	const imageUrl = $derived(cardImageUrl(card.id, prefs.lang, 'list'));
 	const imageMissing = $derived(failedUrl === imageUrl);

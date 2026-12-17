@@ -4,6 +4,7 @@
 	import DimNotice from '#lib/components/DimNotice.svelte';
 	import Header from '#lib/components/Header.svelte';
 	import { staticUrl } from '#lib/data/static.ts';
+	import { deck } from '#lib/data/deck.svelte.ts';
 	import { collection, data, prefs } from '#lib/data/store.svelte.ts';
 	import { navigation } from '#lib/ui/navigation.ts';
 	import { UI, uiLang } from '#lib/ui/strings.ts';
@@ -17,6 +18,7 @@
 
 	prefs.init();
 	collection.init();
+	deck.init();
 	void data.load();
 
 	const SKELETON_ROWS = Array.from({ length: 10 }, (_, row) => row);

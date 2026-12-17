@@ -1,4 +1,5 @@
 import type { Attribute, CardType, Icon, Lang, Rarity } from '#lib/data/types.ts';
+import type { Rejection } from '#lib/rules/deck.ts';
 import type { Sort, Trait } from '#lib/search/filters.ts';
 
 /** Interface language: Spanish when cards are shown in Spanish, English otherwise [D]. */
@@ -94,6 +95,57 @@ const ES = {
 		special: 'Especial'
 	},
 	banStatus: ['Prohibida', 'Limitada', 'Semilimitada'],
+	navDeck: 'Mazo',
+	saveDeck: 'Guardar',
+	newDeck: 'Nuevo',
+	savedDecks: 'Mis mazos',
+	deckSaved: 'Mazo guardado.',
+	unsavedChanges: 'Cambios sin guardar',
+	unsavedLost: 'Los cambios sin guardar se perderán al abrir otro mazo.',
+	noSavedDecks: 'Todavía no has guardado ningún mazo.',
+	incompleteDeck: 'Mazo incompleto',
+	deleteDeck: (name: string) => `Borrar ${name}`,
+	confirmDelete: 'Confirmar',
+	deckTitle: 'Constructor de mazos',
+	deckName: 'Nombre del mazo',
+	deckNameDefault: 'Mazo nuevo',
+	mainDeck: 'Main Deck',
+	extraDeck: 'Extra Deck',
+	mainHint: 'Monstruos, magias y trampas',
+	extraHint: 'Solo Fusión y Sincronía',
+	emptyZone: 'Arrastra cartas aquí o haz doble clic en ellas en el buscador.',
+	deckHelp:
+		'Arrastra una carta a su fila o haz doble clic en ella. En el mazo, doble clic o clic derecho quita una copia.',
+	sortDeck: 'Ordenar',
+	clearDeck: 'Vaciar',
+	noBanlist: 'Ninguna',
+	addCard: (name: string) => `Añadir ${name}`,
+	removeCard: (name: string) => `Quitar ${name}`,
+	missingToMinimum: (count: number) => `faltan ${count}`,
+	deckPruned: (count: number) =>
+		count === 1
+			? 'Se quitó 1 carta que el modo o la lista ya no permiten.'
+			: `Se quitaron ${count} cartas que el modo o la lista ya no permiten.`,
+	rejection: (reason: Rejection, name: string, limit: number) => {
+		switch (reason) {
+			case 'token':
+				return `${name} es una ficha.`;
+			case 'mode':
+				return `${name}: no se puede usar en el modo actual.`;
+			case 'extra_only':
+				return 'Solo las cartas de Fusión y Sincronía van al Extra Deck.';
+			case 'main_only':
+				return 'Las cartas de Fusión y Sincronía van al Extra Deck.';
+			case 'forbidden':
+				return `${name} está prohibida.`;
+			case 'copies':
+				return limit < 3
+					? `La lista solo permite ${limit} ${limit === 1 ? 'copia' : 'copias'} de ${name}.`
+					: `Ya tienes 3 copias de ${name}.`;
+			case 'full':
+				return 'Esa fila está llena.';
+		}
+	},
 	notice:
 		'Yu-Gi-Oh! es una marca de Konami y de Kazuki Takahashi/Studio Dice. Las ilustraciones, los nombres y textos de las cartas y los datos del juego son © Konami. Ilustraciones de YGOPRODeck; portadas de los packs sacadas del juego. Web de fans sin ánimo de lucro, sin relación con Konami.'
 };
@@ -187,6 +239,57 @@ const EN: Dictionary = {
 		special: 'Special'
 	},
 	banStatus: ['Forbidden', 'Limited', 'Semi-Limited'],
+	navDeck: 'Deck',
+	saveDeck: 'Save',
+	newDeck: 'New',
+	savedDecks: 'My decks',
+	deckSaved: 'Deck saved.',
+	unsavedChanges: 'Unsaved changes',
+	unsavedLost: 'Unsaved changes are lost when you open another deck.',
+	noSavedDecks: 'You have not saved any deck yet.',
+	incompleteDeck: 'Incomplete deck',
+	deleteDeck: (name: string) => `Delete ${name}`,
+	confirmDelete: 'Confirm',
+	deckTitle: 'Deck builder',
+	deckName: 'Deck name',
+	deckNameDefault: 'New deck',
+	mainDeck: 'Main Deck',
+	extraDeck: 'Extra Deck',
+	mainHint: 'Monsters, Spells and Traps',
+	extraHint: 'Fusion and Synchro only',
+	emptyZone: 'Drag cards here or double-click them in the search.',
+	deckHelp:
+		'Drag a card to its row or double-click it. In the deck, double-click or right-click removes one copy.',
+	sortDeck: 'Sort',
+	clearDeck: 'Clear',
+	noBanlist: 'None',
+	addCard: (name: string) => `Add ${name}`,
+	removeCard: (name: string) => `Remove ${name}`,
+	missingToMinimum: (count: number) => `${count} short`,
+	deckPruned: (count: number) =>
+		count === 1
+			? 'Removed 1 card the mode or list no longer allows.'
+			: `Removed ${count} cards the mode or list no longer allows.`,
+	rejection: (reason: Rejection, name: string, limit: number) => {
+		switch (reason) {
+			case 'token':
+				return `${name} is a token.`;
+			case 'mode':
+				return `${name}: cannot be used in the current mode.`;
+			case 'extra_only':
+				return 'Only Fusion and Synchro cards go in the Extra Deck.';
+			case 'main_only':
+				return 'Fusion and Synchro cards go in the Extra Deck.';
+			case 'forbidden':
+				return `${name} is forbidden.`;
+			case 'copies':
+				return limit < 3
+					? `The list allows only ${limit} ${limit === 1 ? 'copy' : 'copies'} of ${name}.`
+					: `You already have 3 copies of ${name}.`;
+			case 'full':
+				return 'That row is full.';
+		}
+	},
 	notice:
 		'Yu-Gi-Oh! is a trademark of Konami and Kazuki Takahashi/Studio Dice. Card artwork, names, texts and game data are © Konami. Artwork from YGOPRODeck; pack covers taken from the game. Non-profit fan site, not affiliated with Konami.'
 };

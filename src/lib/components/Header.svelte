@@ -9,8 +9,9 @@
 
 	const ui = $derived(UI[uiLang(prefs.lang)]);
 	const onPacks = $derived(page.route.id === '/packs');
+	const onDeck = $derived(page.route.id === '/deck-builder');
 	const linkClass = (current: boolean) =>
-		`rounded-sm px-1.5 py-1.5 text-sm transition-colors sm:display sm:px-3 sm:text-lg ${current ? 'bg-text text-background' : 'text-muted hover:text-text'}`;
+		`rounded-sm px-1 py-1.5 text-sm transition-colors sm:display sm:px-3 sm:text-lg ${current ? 'bg-text text-background' : 'text-muted hover:text-text'}`;
 </script>
 
 <header
@@ -31,13 +32,16 @@
 		<nav class="flex shrink-0 gap-1 font-semibold">
 			<a
 				href="#/"
-				aria-current={onPacks ? undefined : 'page'}
-				class="{linkClass(!onPacks)} max-sm:hidden"
+				aria-current={onPacks || onDeck ? undefined : 'page'}
+				class="{linkClass(!onPacks && !onDeck)} max-sm:hidden"
 			>
 				{ui.navCards}
 			</a>
 			<a href="#/packs" aria-current={onPacks ? 'page' : undefined} class={linkClass(onPacks)}>
 				{ui.navPacks}
+			</a>
+			<a href="#/deck-builder" aria-current={onDeck ? 'page' : undefined} class={linkClass(onDeck)}>
+				{ui.navDeck}
 			</a>
 		</nav>
 		<!-- Kept in the layout on the packs page so the header does not shift between routes. -->
