@@ -4,6 +4,8 @@
 	import { UI, uiLang } from '#lib/ui/strings.ts';
 	import { localName } from '#lib/ui/catalog.ts';
 	import { cardSummary } from '#lib/ui/card_summary.ts';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { previewOnHold } from '#lib/ui/card_preview.svelte.ts';
 	import CardThumb from './CardThumb.svelte';
 
 	let {
@@ -29,6 +31,8 @@
 		ondragend: () => void;
 	} = $props();
 
+	const hasMouse = new MediaQuery('(hover: hover) and (pointer: fine)');
+
 	const uiLanguage = $derived(uiLang(prefs.lang));
 	const ui = $derived(UI[uiLanguage]);
 	const name = $derived(data.game?.names[prefs.lang][card.i] ?? '');
@@ -48,9 +52,10 @@
 
 <!-- The + button is the keyboard and touch path; double-click and drag are shortcuts. -->
 <div
+	use:previewOnHold={card}
 	role="group"
 	aria-label={name}
-	draggable="true"
+	draggable={hasMouse.current}
 	class="flex h-full cursor-grab items-center gap-3 border-b border-border/60 px-2 select-none hover:bg-surface-2
 		{dimmed ? 'opacity-40 grayscale' : ''} {blocked ? 'opacity-50' : ''}"
 	ondblclick={(event) => {

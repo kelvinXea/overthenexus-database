@@ -2,6 +2,7 @@
 	import { data, prefs } from '#lib/data/store.svelte.ts';
 	import type { Card } from '#lib/data/types.ts';
 	import { DECK_LIMITS, type DeckZone as Zone } from '#lib/rules/deck.ts';
+	import { previewOnHold } from '#lib/ui/card_preview.svelte.ts';
 	import { UI, uiLang } from '#lib/ui/strings.ts';
 	import CardThumb from './CardThumb.svelte';
 
@@ -91,7 +92,7 @@
 						type="button"
 						class="block w-full cursor-pointer rounded-[2px] transition-transform hover:-translate-y-0.5"
 						aria-label={ui.removeCard(cardName(card))}
-						title={cardName(card)}
+						use:previewOnHold={card}
 						ondblclick={(event) => {
 							remove(event, position);
 						}}

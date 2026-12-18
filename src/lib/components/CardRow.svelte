@@ -3,6 +3,7 @@
 	import type { Card } from '#lib/data/types.ts';
 	import { isSpeedSpell } from '#lib/rules/mode.ts';
 	import { isUnavailable } from '#lib/rules/unlock.ts';
+	import { previewOnHold } from '#lib/ui/card_preview.svelte.ts';
 	import { UI, uiLang } from '#lib/ui/strings.ts';
 	import { cardSummary } from '#lib/ui/card_summary.ts';
 	import { localName } from '#lib/ui/catalog.ts';
@@ -29,6 +30,7 @@
 </script>
 
 <a
+	use:previewOnHold={card}
 	href="#/card/{card.id}"
 	class="group flex h-full items-center gap-3 rounded-sm px-2 transition-colors hover:bg-surface {dimmed
 		? 'opacity-40 grayscale'

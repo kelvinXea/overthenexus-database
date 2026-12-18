@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import { afterNavigate } from '$app/navigation';
+	import CardPreviewHost from '#lib/components/CardPreviewHost.svelte';
 	import DimNotice from '#lib/components/DimNotice.svelte';
 	import Header from '#lib/components/Header.svelte';
 	import { staticUrl } from '#lib/data/static.ts';
@@ -52,6 +53,7 @@
 		{/if}
 	</main>
 	<DimNotice />
+	<CardPreviewHost />
 	<footer class="border-t border-border/70 px-4 py-6 text-xs leading-relaxed text-muted">
 		<p class="mx-auto max-w-6xl">{ui.notice}</p>
 	</footer>
